@@ -134,7 +134,8 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     max-width: 680px;
     padding: 0;
     overflow: hidden;
-    background: #0b1117;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: var(--shadow);
   }
 
   .t-bar {
@@ -142,8 +143,13 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     align-items: center;
     gap: 6px;
     padding: 0.55rem 0.9rem;
-    background: #131b24;
+    background: linear-gradient(
+      135deg,
+      rgba(165, 227, 136, 0.35),
+      rgba(159, 214, 247, 0.35)
+    );
     border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
     font-size: 0.78rem;
     color: var(--muted);
   }
@@ -171,6 +177,7 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
 
   .t-body {
     padding: 1rem 1.2rem;
+    font-family: var(--mono);
     font-size: 0.9rem;
     line-height: 1.9;
   }

@@ -7,11 +7,11 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container inner">
     <div class="line">
-      <span class="ok">●</span>
+      <span class="ok">🌱</span>
       <span>built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
-      <span class="sep">|</span>
+      <span class="sep">·</span>
       <span>© {year} void@blog</span>
-      <span class="sep">|</span>
+      <span class="sep">·</span>
       <a href={url('blog/')}>博客</a>
       <a href={url('notes/')}>笔记</a>
     </div>
@@ -25,7 +25,8 @@ const year = new Date().getFullYear();
   .site-footer {
     margin-top: 4rem;
     border-top: 1px solid var(--border);
-    background: rgba(13, 19, 26, 0.75);
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(6px);
   }
 
   .inner {
@@ -41,9 +42,7 @@ const year = new Date().getFullYear();
   }
 
   .ok {
-    color: var(--accent);
-    text-shadow: var(--glow);
-    font-size: 0.7rem;
+    font-size: 0.9rem;
   }
 
   .sep {

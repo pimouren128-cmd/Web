@@ -15,7 +15,7 @@ export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
   markdown: {
     shikiConfig: {
-      theme: 'vitesse-dark',
+      theme: 'vitesse-light',
       wrap: true,
     },
   },
