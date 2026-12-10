@@ -1,53 +1,51 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostCard from '../../components/PostCard.astro';
-import { sortedEntries } from '../../utils/content';
+import ListToolbar, {
+  type ListItem,
+} from '../../components/ListToolbar.astro';
+import { sortedEntries, pinFirst, readMinutes } from '../../utils/content';
+import { formatDate, url } from '../../utils/url';
 
-const notes = await sortedEntries('notes');
+const notes = pinFirst(await sortedEntries('notes'));
 
-// 按分类分组，保持顺序稳定
-const groups = new Map<string, typeof notes>();
-for (const note of notes) {
-  const key = note.data.category;
-  if (!groups.has(key)) groups.set(key, []);
-  groups.get(key)!.push(note);
-}
+const items: ListItem[] = notes.map((e) => ({
+  title: e.data.title,
+  desc: e.data.description,
+  url: url(`notes/${e.id}/`),
+  date: formatDate(e.data.pubDate),
+  category: e.data.category,
+  tags: e.data.tags,
+  pinned: e.data.pinned,
+  minutes: readMinutes(e.body),
+}));
 ---
 
 <BaseLayout title="笔记" description="速查手册、教程与碎片化知识。">
   <section class="container page-head">
     <h1><span class="prompt">➜</span> ls ./notes/</h1>
     <p class="muted">速查手册、教程与碎片化知识 · 共 {notes.length} 篇</p>
+
+    <ListToolbar items={items} />
   </section>
 
-  {
-    [...groups.entries()].map(([category, items]) => (
-      <section class="container group">
-        <div class="g-head">
-          <span class="g-name">{category}</span>
-          <span class="muted small">{items.length} 条</span>
-        </div>
-        <div class="list">
-          {items.map((entry) => (
-            <PostCard entry={entry} />
-          ))}
-        </div>
-      </section>
-    ))
-  }
-
-  {
-    notes.length === 0 && (
-      <p class="muted container">
-        还没有笔记。在 <code>src/content/notes/</code> 下新建一个 .md 文件即可。
-      </p>
-    )
-  }
+  <section class="container">
+    <div class="list" id="post-list">
+      {notes.map((entry) => <PostCard entry={entry} />)}
+    </div>
+    {
+      notes.length === 0 && (
+        <p class="muted">
+          还没有笔记。在 <code>src/content/notes/</code> 下新建一个 .md 文件即可。
+        </p>
+      )
+    }
+  </section>
 </BaseLayout>
 
 <style>
   .page-head {
-    padding: 3rem 0 1rem;
+    padding: 3rem 0 0.5rem;
   }
 
   h1 {
@@ -60,34 +58,7 @@ for (const note of notes) {
     margin-right: 0.4rem;
   }
 
-  .group {
-    margin-top: 2rem;
-  }
-
-  .g-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px dashed var(--border-strong);
-    padding-bottom: 0.4rem;
-    margin-bottom: 1rem;
-  }
-
-  .g-name {
-    color: var(--accent);
-    font-weight: 700;
-  }
-
-  .g-name::before {
-    content: '📁 ';
-  }
-
-  .list {
-    display: grid;
-    gap: 1rem;
-  }
-
   code {
-    color: var(--cyan);
+    color: var(--accent-dim);
   }
 </style>

@@ -1,0 +1,147 @@
+---
+import { siteConfig } from '../config/site';
+import { url } from '../utils/url';
+
+const tracks = siteConfig.music.tracks;
+---
+
+{
+  tracks.length > 0 && (
+    <div id="music-player" class="mp" hidden>
+      <audio id="bgm" preload="none">
+        {tracks.map((t, i) => (
+          <source data-title={t.title} src={url(t.src)} data-index={i} />
+        ))}
+      </audio>
+      <button id="mp-toggle" class="mp-btn" type="button" aria-label="播放/暂停">
+        ▶
+      </button>
+      <span id="mp-title" class="mp-title">
+        {tracks[0]?.title}
+      </span>
+    </div>
+  )
+}
+
+<script>
+  const KEY = 'music-enabled';
+  const box = document.getElementById('music-player');
+  const audio = document.getElementById('bgm') as HTMLAudioElement | null;
+  const toggle = document.getElementById('mp-toggle');
+  const titleEl = document.getElementById('mp-title');
+
+  if (box && audio && tracks.length > 0) {
+    const sources = Array.from(
+      audio.querySelectorAll('source')
+    ) as HTMLSourceElement[];
+    let index = 0;
+
+    const render = () => {
+      if (titleEl) titleEl.textContent = sources[index]?.dataset.title ?? '';
+      if (toggle) toggle.textContent = audio.paused ? '▶' : '⏸';
+      box.classList.toggle('playing', !audio.paused);
+    };
+
+    const load = (i: number) => {
+      index = (i + sources.length) % sources.length;
+      audio.src = sources[index].src;
+    };
+
+    const play = async () => {
+      try {
+        await audio.play();
+      } catch {
+        /* 自动播放被浏览器拦截时静默失败 */
+      }
+      render();
+    };
+
+    // 文件不存在（还没放音频）时整个模块自动隐藏
+    audio.addEventListener('error', () => {
+      box.hidden = true;
+      localStorage.setItem(KEY, 'off');
+    });
+
+    audio.addEventListener('ended', () => {
+      load(index + 1);
+      play();
+    });
+
+    toggle?.addEventListener('click', () => {
+      if (audio.paused) {
+        load(index);
+        play();
+        localStorage.setItem(KEY, 'on');
+      } else {
+        audio.pause();
+        localStorage.setItem(KEY, 'off');
+      }
+      render();
+    });
+
+    window.addEventListener('music-toggle', (e) => {
+      const on = (e as CustomEvent<{ enabled: boolean }>).detail.enabled;
+      if (on) {
+        load(index);
+        play();
+      } else {
+        audio.pause();
+        render();
+      }
+    });
+
+    audio.addEventListener('play', render);
+    audio.addEventListener('pause', render);
+
+    box.hidden = false;
+    if (localStorage.getItem(KEY) === 'on') play();
+    render();
+  }
+</script>
+
+<style>
+  .mp {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.8rem 0.4rem 0.45rem;
+    background: rgba(255, 253, 246, 0.95);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    font-size: 0.85rem;
+    max-width: 60vw;
+  }
+
+  .mp[hidden] {
+    display: none;
+  }
+
+  .mp-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, var(--accent), var(--rust));
+    color: #fff;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+    flex: 0 0 auto;
+  }
+
+  .mp-title {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mp.playing .mp-title {
+    color: var(--accent-dim);
+  }
+</style>

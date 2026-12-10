@@ -1,0 +1,16 @@
+[
+  {
+    "name": "void@blog",
+    "desc": "本站：Astro 静态博客，秋日卡其主题",
+    "link": "",
+    "status": "active",
+    "tags": ["Astro", "静态站点"]
+  },
+  {
+    "name": "你的下一个项目",
+    "desc": "在这里补充你自己的项目，改 src/data/projects.json 即可",
+    "link": "https://github.com/",
+    "status": "wip",
+    "tags": ["占位"]
+  }
+]

@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 /**
  * 部署说明（GitHub Pages）：
@@ -13,6 +14,7 @@ const site = process.env.SITE_URL ?? 'https://example.github.io';
 export default defineConfig({
   site,
   base: process.env.BASE_PATH ?? '/',
+  integrations: [sitemap()],
   markdown: {
     shikiConfig: {
       theme: 'vitesse-light',

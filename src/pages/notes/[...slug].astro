@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageViews from '../../components/PageViews.astro';
+import Comments from '../../components/Comments.astro';
 import { sortedEntries } from '../../utils/content';
 import { formatDate, url } from '../../utils/url';
 
@@ -30,6 +32,7 @@ const { title, description, pubDate, updatedDate, category, tags } =
         {tags.map((t) => <span class="tag">#{t}</span>)}
       </div>
       <p class="desc">{description}</p>
+      <PageViews />
     </header>
 
     <hr />
@@ -37,6 +40,8 @@ const { title, description, pubDate, updatedDate, category, tags } =
     <div class="body">
       <Content />
     </div>
+
+    <Comments />
 
     {
       headings.length > 0 && (

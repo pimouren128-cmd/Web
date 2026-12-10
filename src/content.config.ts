@@ -10,6 +10,7 @@ const blog = defineCollection({
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
+    pinned: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });
@@ -24,8 +25,20 @@ const notes = defineCollection({
     updatedDate: z.coerce.date().optional(),
     category: z.string().default('未分类'),
     tags: z.array(z.string()).default([]),
+    pinned: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });
 
-export const collections = { blog, notes };
+/** 说说：碎片化的碎碎念，只显示正文 */
+const says = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/says' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    mood: z.string().optional(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { blog, notes, says };

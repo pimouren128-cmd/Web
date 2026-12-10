@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Astro",
+    "desc": "本次建站使用的核心框架",
+    "link": "https://astro.build",
+    "avatar": "https://avatars.githubusercontent.com/u/44906356?s=200&v=4"
+  },
+  {
+    "name": "GitHub Pages",
+    "desc": "免费静态托管，Actions 自动部署",
+    "link": "https://pages.github.com",
+    "avatar": "https://avatars.githubusercontent.com/u/9919?s=200&v=4"
+  },
+  {
+    "name": " innei / 余白",
+    "desc": "本站设计灵感来源",
+    "link": "https://innei.in",
+    "avatar": "https://avatars.githubusercontent.com/u/41265413?v=4"
+  }
+]

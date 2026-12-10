@@ -1,51 +1,183 @@
 ---
 import { url } from '../utils/url';
+import { siteConfig } from '../config/site';
 
 const year = new Date().getFullYear();
+
+const about = [
+  { label: '关于本站', href: url('/') },
+  { label: '时间线', href: url('timeline/') },
+  { label: '标签云', href: url('tags/') },
+];
+
+const more = [
+  { label: '项目', href: url('projects/') },
+  { label: '友链', href: url('friends/') },
+  { label: '说说', href: url('says/') },
+];
+
+const follow = [
+  { label: 'RSS Feed', href: url('feed.xml') },
+  { label: '站点地图', href: url('sitemap-index.xml') },
+  ...siteConfig.social.filter((s) => s.href !== '/feed.xml'),
+];
 ---
 
 <footer class="site-footer">
-  <div class="container inner">
-    <div class="line">
-      <span class="ok">🌱</span>
-      <span>built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
-      <span class="sep">·</span>
-      <span>© {year} void@blog</span>
-      <span class="sep">·</span>
-      <a href={url('blog/')}>博客</a>
-      <a href={url('notes/')}>笔记</a>
+  <div class="container cols">
+    <div class="col">
+      <h4>01 关于</h4>
+      {about.map((i) => <a href={i.href}>{i.label}</a>)}
     </div>
-    <div class="line muted small">
-      exit code: 0 — 愿代码无 bug，上线一次通过。
+    <div class="col">
+      <h4>02 更多</h4>
+      {more.map((i) => <a href={i.href}>{i.label}</a>)}
+    </div>
+    <div class="col">
+      <h4>03 关注</h4>
+      {follow.map((i) => <a href={i.href} rel="noopener">{i.label}</a>)}
+    </div>
+    <div class="col">
+      <h4>04 显示</h4>
+      <button class="switch" id="footer-leaf" type="button">
+        落叶特效 <span class="state">开</span>
+      </button>
+      <button class="switch" id="footer-music" type="button">
+        背景音乐 <span class="state">关</span>
+      </button>
     </div>
   </div>
+
+  <div class="container bottom">
+    <span class="slogan">「{siteConfig.slogan}」</span>
+    <span class="muted small">
+      © {year} {siteConfig.name} · Built with
+      <a href="https://astro.build" target="_blank" rel="noopener">Astro</a>
+    </span>
+  </div>
 </footer>
+
+<script>
+  const KEY = 'leaf-enabled';
+  const leafBtn = document.getElementById('footer-leaf');
+  const musicBtn = document.getElementById('footer-music');
+
+  const leafOn = () => localStorage.getItem(KEY) !== 'off';
+  const musicOn = () => localStorage.getItem('music-enabled') === 'on';
+
+  const syncLeaf = () => {
+    const s = leafBtn?.querySelector('.state');
+    if (s) s.textContent = leafOn() ? '开' : '关';
+  };
+  const syncMusic = () => {
+    const s = musicBtn?.querySelector('.state');
+    if (s) s.textContent = musicOn() ? '开' : '关';
+  };
+
+  leafBtn?.addEventListener('click', () => {
+    // 顶栏按钮负责翻转状态、同步 UI 并派发 leaf-toggle 事件，这里只需触发它
+    document.getElementById('leaf-toggle')?.click();
+    syncLeaf();
+  });
+
+  musicBtn?.addEventListener('click', () => {
+    const next = !musicOn();
+    localStorage.setItem('music-enabled', next ? 'on' : 'off');
+    window.dispatchEvent(
+      new CustomEvent('music-toggle', { detail: { enabled: next } })
+    );
+    syncMusic();
+  });
+
+  window.addEventListener('leaf-toggle', syncLeaf);
+  window.addEventListener('music-toggle', syncMusic);
+  syncLeaf();
+  syncMusic();
+</script>
 
 <style>
   .site-footer {
     margin-top: 4rem;
     border-top: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 253, 246, 0.8);
     backdrop-filter: blur(6px);
   }
 
-  .inner {
-    padding: 1.6rem 0 2rem;
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.5rem;
+    padding: 2rem 0 1.2rem;
   }
 
-  .line {
+  .col {
     display: flex;
-    gap: 0.7rem;
-    align-items: center;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+  }
+
+  h4 {
+    margin: 0 0 0.4rem;
+    font-family: var(--hand);
+    font-size: 1rem;
+    color: var(--accent-dim);
+  }
+
+  h4::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 2px;
+    background: var(--accent);
+    vertical-align: middle;
+    margin-right: 0.5rem;
+  }
+
+  .col a {
+    color: var(--text);
+  }
+
+  .col a:hover {
+    color: var(--accent-dim);
+  }
+
+  .switch {
+    text-align: left;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 253, 246, 0.9);
+    border-radius: 999px;
+    padding: 0.3rem 0.8rem;
+    font-family: var(--sans);
+    font-size: 0.85rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    width: fit-content;
+  }
+
+  .switch:hover {
+    border-color: var(--accent);
+    color: var(--accent-dim);
+  }
+
+  .switch .state {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
     flex-wrap: wrap;
-    font-size: 0.9rem;
+    padding: 1rem 0 1.8rem;
+    border-top: 1px dashed var(--border-strong);
+    font-size: 0.88rem;
   }
 
-  .ok {
-    font-size: 0.9rem;
-  }
-
-  .sep {
-    color: var(--border-strong);
+  .slogan {
+    font-family: var(--hand);
+    color: var(--muted);
   }
 </style>

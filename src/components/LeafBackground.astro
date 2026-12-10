@@ -1,0 +1,148 @@
+---
+/**
+ * 飘落的秋叶：全屏 canvas 特效，可通过顶栏 🍂 或页脚开关控制，
+ * 选择会保存在 localStorage，刷新后保持。
+ */
+---
+
+<canvas id="leaf-canvas" aria-hidden="true"></canvas>
+
+<script>
+  const KEY = 'leaf-enabled';
+  const canvas = document.getElementById('leaf-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d');
+
+  const COLORS = ['#c0692f', '#b5432f', '#b8862f', '#d08a3e', '#9a7b3f', '#a85a2a'];
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let enabled = localStorage.getItem(KEY)
+    ? localStorage.getItem(KEY) !== 'off'
+    : !reduced;
+  let raf = 0;
+  let dpr = 1;
+
+  type Leaf = {
+    x: number;
+    y: number;
+    r: number;
+    vy: number;
+    vx: number;
+    rot: number;
+    vrot: number;
+    sway: number;
+    phase: number;
+    color: string;
+    kind: 0 | 1;
+  };
+
+  let leaves: Leaf[] = [];
+
+  const spawn = (initial = false): Leaf => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return {
+      x: Math.random() * (w + 120) - 60,
+      y: initial ? Math.random() * h : -30,
+      r: 7 + Math.random() * 9,
+      vy: 0.5 + Math.random() * 0.9,
+      vx: -0.3 + Math.random() * 0.5,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (-0.5 + Math.random()) * 0.02,
+      sway: 0.4 + Math.random() * 0.9,
+      phase: Math.random() * Math.PI * 2,
+      color: COLORS[(Math.random() * COLORS.length) | 0],
+      kind: Math.random() < 0.45 ? 0 : 1,
+    };
+  };
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const drawLeaf = (l: Leaf) => {
+    if (!ctx) return;
+    ctx.save();
+    ctx.translate(l.x, l.y);
+    ctx.rotate(l.rot);
+    ctx.fillStyle = l.color;
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    if (l.kind === 0) {
+      // 简约叶形
+      ctx.moveTo(0, -l.r);
+      ctx.quadraticCurveTo(l.r * 0.95, -l.r * 0.15, 0, l.r * 1.15);
+      ctx.quadraticCurveTo(-l.r * 0.95, -l.r * 0.15, 0, -l.r);
+    } else {
+      // 五裂枫叶
+      const r = l.r;
+      ctx.moveTo(0, -r * 1.2);
+      ctx.lineTo(r * 0.3, -r * 0.45);
+      ctx.lineTo(r * 1.05, -r * 0.55);
+      ctx.lineTo(r * 0.55, r * 0.1);
+      ctx.lineTo(r * 0.75, r * 0.85);
+      ctx.lineTo(0, r * 0.5);
+      ctx.lineTo(-r * 0.75, r * 0.85);
+      ctx.lineTo(-r * 0.55, r * 0.1);
+      ctx.lineTo(-r * 1.05, -r * 0.55);
+      ctx.lineTo(-r * 0.3, -r * 0.45);
+      ctx.closePath();
+    }
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    // 叶脉
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -l.r);
+    ctx.lineTo(0, l.r * 1.15);
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  const tick = (t: number) => {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (const l of leaves) {
+      l.y += l.vy;
+      l.x += l.vx + Math.sin(t / 900 + l.phase) * l.sway;
+      l.rot += l.vrot;
+      if (l.y > window.innerHeight + 40 || l.x < -80 || l.x > window.innerWidth + 80) {
+        Object.assign(l, spawn());
+      }
+      drawLeaf(l);
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  const start = () => {
+    if (raf) return;
+    if (leaves.length === 0) {
+      const count = Math.min(26, Math.round(window.innerWidth / 55));
+      leaves = Array.from({ length: count }, () => spawn(true));
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  const stop = () => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    ctx?.clearRect(0, 0, window.innerWidth, window.innerHeight);
+  };
+
+  const apply = () => (enabled ? start() : stop());
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('leaf-toggle', (e) => {
+    const detail = (e as CustomEvent<{ enabled: boolean }>).detail;
+    enabled = detail.enabled;
+    apply();
+  });
+
+  resize();
+  apply();
+</script>

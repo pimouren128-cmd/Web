@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import friends from '../data/friends.json';
+---
+
+<BaseLayout title="友链" description="朋友们的博客与站点。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> cat ./friends.txt</h1>
+    <p class="muted">朋友们的博客与站点 · 共 {friends.length} 个</p>
+  </section>
+
+  <section class="container grid">
+    {
+      friends.map((f) => (
+        <a class="card friend" href={f.link} target="_blank" rel="noopener">
+          <img class="avatar" src={f.avatar} alt={f.name} loading="lazy" />
+          <div>
+            <h3>{f.name}</h3>
+            <p class="muted small">{f.desc}</p>
+          </div>
+        </a>
+      ))
+    }
+  </section>
+
+  <section class="container muted small mt-4">
+    想加友链？编辑 <code>src/data/friends.json</code>，加一条
+    <code>{"{ name, desc, link, avatar }"}</code> 即可。
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+  }
+
+  .friend {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+    color: inherit;
+  }
+
+  .friend:hover {
+    color: inherit;
+    box-shadow: 0 10px 26px rgba(110, 88, 55, 0.18);
+  }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--border-strong);
+    flex: 0 0 auto;
+    background: var(--khaki);
+  }
+
+  h3 {
+    margin: 0 0 0.2rem;
+    font-size: 1.05rem;
+  }
+
+  .friend p {
+    margin: 0;
+  }
+
+  code {
+    color: var(--accent-dim);
+    font-family: var(--mono);
+  }
+</style>

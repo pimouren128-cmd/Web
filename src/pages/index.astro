@@ -1,30 +1,51 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { sortedEntries } from '../utils/content';
+import { sortedEntries, pinFirst } from '../utils/content';
 import { url } from '../utils/url';
+import { siteConfig } from '../config/site';
 
 const posts = await sortedEntries('blog');
 const notes = await sortedEntries('notes');
-const latest = [...posts, ...notes]
+const says = await sortedEntries('says');
+
+const latest = pinFirst([...posts, ...notes])
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 5);
 
-const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
+const allDates = [
+  ...posts.map((p) => p.data.pubDate.valueOf()),
+  ...notes.map((n) => n.data.pubDate.valueOf()),
+  ...says.map((s) => s.data.date.valueOf()),
+];
+const first = allDates.length ? Math.min(...allDates) : Date.now();
+const days = Math.max(
+  1,
+  Math.ceil((Date.now() - first) / 86400000)
+);
+
+const stats = [
+  { n: posts.length, label: '篇文章' },
+  { n: notes.length, label: '篇笔记' },
+  { n: says.length, label: '条说说' },
+  { n: days, label: '天' },
+];
+
+const skills = ['TypeScript', 'Astro', 'Linux', 'Docker', 'Neovim', 'LLM'];
 ---
 
-<BaseLayout title="void@blog">
+<BaseLayout title={siteConfig.name}>
   <!-- Hero -->
   <section class="hero">
     <div class="container">
-      <p class="hello muted">// hello, world</p>
+      <p class="hello muted">// hello, world · 秋日</p>
       <h1>
         你好，我是 <span class="accent">Dev</span> <span class="caret"></span>
       </h1>
       <p class="intro">
         这里是我的个人数字花园：发布<span class="accent">博客</span>长文、
-        沉淀<span class="accent">笔记</span>速查。键盘敲下的每一行代码，
-        都值得被记录。
+        沉淀<span class="accent">笔记</span>速查、记录<span class="accent">说说</span>碎片。
+        键盘敲下的每一行代码，都值得被记录。
       </p>
 
       <div class="terminal card">
@@ -34,7 +55,7 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
         </div>
         <div class="t-body">
           <p><span class="ps">➜</span> <span class="dir">~</span> whoami</p>
-          <p class="out">developer / writer / open-source enjoyer</p>
+          <p class="out">{siteConfig.author} / writer / open-source enjoyer</p>
           <p><span class="ps">➜</span> <span class="dir">~</span> ls ./interests</p>
           <p class="out">{skills.map((s) => `[${s}]`).join(' ')}</p>
           <p>
@@ -44,9 +65,21 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
         </div>
       </div>
 
+      <div class="stats">
+        {
+          stats.map((s) => (
+            <div class="stat card">
+              <b>{s.n}</b>
+              <span class="muted small">{s.label}</span>
+            </div>
+          ))
+        }
+      </div>
+
       <div class="flex mt-4">
         <a class="btn" href={url('blog/')}>→ 进入博客</a>
         <a class="btn ghost" href={url('notes/')}>查看笔记</a>
+        <a class="btn ghost" href={url('timeline/')}>时间线</a>
       </div>
     </div>
   </section>
@@ -57,8 +90,17 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
       <h2 class="sec-title">./latest</h2>
       <a class="more" href={url('blog/')}>全部文章 →</a>
     </div>
-    <div class="list">
-      {latest.map((entry) => <PostCard entry={entry} />)}
+    <div class="list recent">
+      {
+        latest.map((entry, i) => (
+          <div class="row">
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <div class="grow">
+              <PostCard entry={entry} />
+            </div>
+          </div>
+        ))
+      }
     </div>
     {
       latest.length === 0 && (
@@ -69,11 +111,6 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
 
   <!-- 三个入口 -->
   <section class="container mt-4 grid3">
-    <a class="card cell" href={url('/')}>
-      <div class="ico">⌂</div>
-      <h3>首页</h3>
-      <p class="muted small">自我介绍与最新动态的入口。</p>
-    </a>
     <a class="card cell" href={url('blog/')}>
       <div class="ico">✎</div>
       <h3>博客 / blog</h3>
@@ -83,6 +120,11 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
       <div class="ico">☰</div>
       <h3>笔记 / notes</h3>
       <p class="muted small">速查手册、教程与碎片化知识。</p>
+    </a>
+    <a class="card cell" href={url('says/')}>
+      <div class="ico">🍂</div>
+      <h3>说说 / says</h3>
+      <p class="muted small">想到就写的碎片化碎碎念。</p>
     </a>
   </section>
 </BaseLayout>
@@ -103,7 +145,6 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
 
   .accent {
     color: var(--accent);
-    text-shadow: var(--glow);
   }
 
   .caret {
@@ -134,8 +175,7 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     max-width: 680px;
     padding: 0;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.94);
-    box-shadow: var(--shadow);
+    background: rgba(255, 253, 246, 0.95);
   }
 
   .t-bar {
@@ -145,8 +185,8 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     padding: 0.55rem 0.9rem;
     background: linear-gradient(
       135deg,
-      rgba(165, 227, 136, 0.35),
-      rgba(159, 214, 247, 0.35)
+      rgba(224, 178, 116, 0.45),
+      rgba(214, 166, 124, 0.35)
     );
     border-bottom: 1px solid var(--border);
     font-family: var(--mono);
@@ -162,13 +202,13 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
   }
 
   .t-bar i:nth-child(1) {
-    background: #ff5f57;
+    background: #d97757;
   }
   .t-bar i:nth-child(2) {
-    background: #febc2e;
+    background: #e0b252;
   }
   .t-bar i:nth-child(3) {
-    background: #28c840;
+    background: #93a05a;
   }
 
   .t-bar span {
@@ -204,6 +244,28 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     animation: blink 1s steps(2, start) infinite;
   }
 
+  /* 统计 */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 0.8rem;
+    max-width: 680px;
+    margin-top: 1.2rem;
+  }
+
+  .stat {
+    text-align: center;
+    padding: 0.7rem 0.5rem;
+  }
+
+  .stat b {
+    display: block;
+    font-family: var(--hand);
+    font-size: 1.6rem;
+    color: var(--accent-dim);
+    line-height: 1.2;
+  }
+
   /* 板块标题 */
   .sec-head {
     display: flex;
@@ -219,7 +281,7 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     font-size: 1.25rem;
     border: 0;
     padding: 0;
-    color: var(--accent);
+    color: var(--accent-dim);
   }
 
   .sec-title::before {
@@ -231,10 +293,29 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
     font-size: 0.88rem;
   }
 
-  .list {
-    display: grid;
-    gap: 1rem;
+  .recent {
     margin-top: 1.2rem;
+    gap: 0.8rem;
+  }
+
+  .row {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+  }
+
+  .num {
+    font-family: var(--hand);
+    font-size: 1.4rem;
+    color: var(--border-strong);
+    line-height: 1;
+    padding-top: 1rem;
+    flex: 0 0 auto;
+  }
+
+  .grow {
+    flex: 1;
+    min-width: 0;
   }
 
   .grid3 {
@@ -250,7 +331,7 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
   }
 
   .cell:hover {
-    text-shadow: none;
+    box-shadow: 0 10px 26px rgba(110, 88, 55, 0.18);
     color: inherit;
   }
 
@@ -266,6 +347,5 @@ const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
   .ico {
     font-size: 1.3rem;
     color: var(--accent);
-    text-shadow: var(--glow);
   }
 </style>

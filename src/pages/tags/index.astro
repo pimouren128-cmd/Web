@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { collectTags } from '../../utils/content';
+import { url } from '../../utils/url';
+
+const blogTags = await collectTags('blog');
+const noteTags = await collectTags('notes');
+
+const map = new Map<string, number>();
+for (const [t, n] of [...blogTags, ...noteTags]) {
+  map.set(t, (map.get(t) ?? 0) + n);
+}
+const tags = [...map.entries()].sort((a, b) => b[1] - a[1]);
+const max = tags[0]?.[1] ?? 1;
+---
+
+<BaseLayout title="标签" description="全部文章与笔记的标签云。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> grep -r "#tag" ./content</h1>
+    <p class="muted">全部标签 · 共 {tags.length} 个</p>
+  </section>
+
+  <section class="container cloud">
+    {
+      tags.map(([t, n]) => (
+        <a
+          class="tag big"
+          href={url(`tags/${encodeURIComponent(t)}/`)}
+          style={`font-size: ${(
+            0.85 +
+            (n / max) * 0.7
+          ).toFixed(2)}rem`}
+        >
+          #{t} <span class="muted small">{n}</span>
+        </a>
+      ))
+    }
+    {tags.length === 0 && <p class="muted">还没有带标签的内容。</p>}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+  }
+
+  .big {
+    padding: 0.3rem 0.9rem;
+    border-radius: 999px;
+  }
+</style>

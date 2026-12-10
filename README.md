@@ -1,7 +1,20 @@
-# void@blog · 暗黑极客风个人博客
+# void@blog · 秋日卡其个人博客
 
-基于 [Astro](https://astro.build) 构建的静态个人博客，包含 **首页 / 博客 / 笔记** 三个栏目，
-暗黑终端极客主题，可免费部署到 GitHub Pages。
+基于 [Astro](https://astro.build) 构建的静态个人博客，包含 **首页 / 博客 / 笔记 / 时间线 / 说说 / 项目 / 友链 / 标签** 等栏目，
+秋日卡其配色 + 飘落树叶特效，可免费部署到 GitHub Pages。
+
+## ✨ 功能
+
+- **双视图**：博客 / 笔记列表支持「卡片 / 紧凑」一键切换（localStorage 记住选择）
+- **搜索 + 标签筛选**：列表页实时搜索（跨分页）、点标签筛选，另有 `/tags/` 标签云
+- **置顶 + 分页**：`pinned: true` 置顶，博客列表每页 10 篇
+- **时间线**：`/timeline/` 按年月倒序汇总所有文章、笔记、说说
+- **说说**：`/says/` 碎片化短内容
+- **项目 / 友链**：改 `src/data/*.json` 即可，无需碰模板
+- **RSS + Sitemap**：`/feed.xml`、`/sitemap-index.xml` 自动生成
+- **评论区**：giscus（GitHub Discussions 存储，免费无后端）
+- **阅读数**：不蒜子统计
+- **落叶特效 + 背景音乐**：顶栏 🍂 与页脚开关控制，状态持久化
 
 ## 本地运行
 
@@ -22,6 +35,7 @@ npm run preview # 本地预览构建结果
 | --- | --- | --- | --- |
 | 博客 | `src/content/blog/` | `/blog/` | `/blog/<文件名>/` |
 | 笔记 | `src/content/notes/` | `/notes/` | `/notes/<文件名>/` |
+| 说说 | `src/content/says/` | `/says/` | —（正文即内容） |
 
 新建一个 `.md` 文件，写好 frontmatter 即可，无需改任何页面代码：
 
@@ -31,15 +45,27 @@ title: 标题
 description: 摘要
 pubDate: 2026-12-10
 tags: [标签1, 标签2]
+pinned: false
 ---
 
 正文……
 ```
 
-笔记额外支持 `category: 工具`（按分类分组展示）和 `draft: true`（草稿，不发布）。
+笔记额外支持 `category: 工具`，说说只需要 `date`（可选 `mood`、`tags`）。
+`draft: true` 的内容不会发布。
 
 > 详细图文教程见站内文章：**笔记 → 《使用教程：如何在本站发布新内容》**
 > （源文件：`src/content/notes/how-to-publish.md`）
+
+## 可选配置（`src/config/site.ts`）
+
+| 配置 | 说明 |
+| --- | --- |
+| `giscus` | 到 [giscus.app](https://giscus.app/zh-CN) 用仓库生成 4 个值填入即可启用评论；留空则显示"待启用"提示 |
+| `music.tracks` | 把音频放进 `public/audio/`，登记 `{ title, src }`；文件不存在时播放按钮自动隐藏 |
+| `social` | 页脚社交链接 |
+
+友链、项目分别改 `src/data/friends.json`、`src/data/projects.json`。
 
 ## 部署到 GitHub Pages
 
@@ -72,15 +98,18 @@ tags: [标签1, 标签2]
 
 ```
 ├── .github/workflows/deploy.yml   # 自动部署工作流
-├── public/                        # 静态资源（favicon、图片等）
+├── public/                        # 静态资源（favicon、图片、audio/ 背景音乐）
 ├── src/
-│   ├── components/                # Header / Footer / PostCard
-│   ├── content/                   # ✍️ 博客与笔记的 Markdown 内容
+│   ├── components/                # Header / Footer / PostCard / ListToolbar /
+│   │                              # LeafBackground / MusicPlayer / Comments / PageViews
+│   ├── config/site.ts             # 站点配置（giscus、音乐、社交链接）
+│   ├── content/                   # ✍️ 博客 / 笔记 / 说说的 Markdown 内容
 │   ├── content.config.ts          # 内容集合 schema 定义
+│   ├── data/                      # friends.json / projects.json
 │   ├── layouts/BaseLayout.astro   # 页面外壳
-│   ├── pages/                     # 路由（首页、blog、notes）
-│   ├── styles/global.css          # 暗黑极客风全局样式
+│   ├── pages/                     # 路由（首页、blog、notes、timeline、says、tags…）
+│   ├── styles/global.css          # 秋日卡其主题 + 列表/工具条样式
 │   └── utils/                     # 工具函数
-├── astro.config.mjs               # Astro 配置（site / base / 代码高亮）
+├── astro.config.mjs               # Astro 配置（site / base / 代码高亮 / sitemap）
 └── package.json
 ```

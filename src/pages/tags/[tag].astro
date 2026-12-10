@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+import { readMinutes } from '../../utils/content';
+import { formatDate, url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('blog', ({ data }) => !data.draft);
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  const all = [...entries, ...notes];
+
+  const tags = new Set(all.flatMap((e) => e.data.tags ?? []));
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: {
+      items: all
+        .filter((e) => (e.data.tags ?? []).includes(tag))
+        .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+    },
+  }));
+}
+
+const { tag } = Astro.params;
+const { items } = Astro.props;
+---
+
+<BaseLayout title={`标签 #${tag}`} description={`标签 ${tag} 下的全部内容。`}>
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> grep "#{tag}"</h1>
+    <p class="muted">
+      标签 <span class="tag">#{tag}</span> 下共 {items.length} 篇内容 ·
+      <a href={url('tags/')}>查看全部标签</a>
+    </p>
+  </section>
+
+  <section class="container">
+    <div class="list">
+      {
+        items.map((entry) => (
+          <PostCard
+            entry={entry}
+          />
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+/**
+ * giscus 评论区：需要在 src/config/site.ts 填写仓库信息才会启用。
+ * 申请入口：https://giscus.app/zh-CN
+ */
+import { siteConfig } from '../config/site';
+
+const g = siteConfig.giscus;
+const ready = Boolean(g.repo && g.repoId && g.category && g.categoryAnnouncements);
+---
+
+{
+  ready ? (
+    <section class="comments card" data-giscus>
+      <script
+        is:inline
+        src="https://giscus.app/client.js"
+        data-repo={g.repo}
+        data-repo-id={g.repoId}
+        data-category={g.category}
+        data-category-id={g.categoryAnnouncements}
+        data-mapping={g.mapping}
+        data-strict="0"
+        data-reactions-enabled={g.reactionsEnabled}
+        data-emit-metadata={g.emitMetadata}
+        data-input-position={g.inputPosition}
+        data-theme={g.theme}
+        data-lang={g.lang}
+        data-loading="lazy"
+        crossorigin="anonymous"
+        async
+      />
+    </section>
+  ) : (
+    <p class="muted small comments-pending">
+      💬 评论区待启用：到 <code>https://giscus.app</code> 用你的仓库生成配置，
+      填入 <code>src/config/site.ts</code> 的 <code>giscus</code> 后即可显示。
+    </p>
+  )
+}
+
+<style>
+  .comments {
+    margin-top: 2.5rem;
+    padding: 1.2rem;
+  }
+
+  .comments-pending {
+    margin-top: 2.5rem;
+    padding: 0.8rem 1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: rgba(255, 253, 246, 0.6);
+  }
+
+  code {
+    color: var(--accent-dim);
+    font-family: var(--mono);
+  }
+</style>

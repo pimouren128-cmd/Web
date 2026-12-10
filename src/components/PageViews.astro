@@ -1,0 +1,48 @@
+---
+/**
+ * 页面阅读数：接入不蒜子（busuanzi）统计，无需后端。
+ * 统计脚本加载失败时本模块自动隐藏。
+ */
+---
+
+<div class="views" id="page-views" hidden>
+  👀 本页阅读 <span id="busuanzi_value_page_pv">–</span> 次
+</div>
+
+<script is:inline>
+  (function () {
+    var box = document.getElementById('page-views');
+    var s = document.createElement('script');
+    s.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+    s.async = true;
+    s.onload = function () {
+      if (box) box.hidden = false;
+    };
+    s.onerror = function () {
+      if (box) box.hidden = true;
+    };
+    document.head.appendChild(s);
+  })();
+</script>
+
+<style>
+  .views {
+    display: inline-block;
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.2rem 0.8rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgba(255, 253, 246, 0.75);
+  }
+
+  .views[hidden] {
+    display: none;
+  }
+
+  #busuanzi_value_page_pv {
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
