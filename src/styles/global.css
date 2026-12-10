@@ -2,20 +2,20 @@
    秋日卡其 · 明亮暖色全局样式（灵感：innei.in / 余白）
    ============================================================ */
 :root {
-  /* 秋日色板 */
-  --cream: #faf4e6;
-  --khaki: #efe4cb;
-  --sand: #e3d4b4;
+  /* 秋日色板（纸感：背景极淡、文字深而中性，彩色只做点缀） */
+  --cream: #fdfbf6;
+  --khaki: #f7f3ea;
+  --sand: #efe9dc;
 
-  --bg-soft: #f6efdd;
-  --panel: rgba(255, 253, 246, 0.92);
-  --panel-2: #fffdf7;
-  --border: #e8dcc2;
-  --border-strong: #d5c4a1;
+  --bg-soft: #faf7f0;
+  --panel: rgba(255, 255, 253, 0.92);
+  --panel-2: #fffefb;
+  --border: #ece7db;
+  --border-strong: #ddd5c4;
 
-  --text: #5b4c37;
-  --text-strong: #332a1b;
-  --muted: #96856a;
+  --text: #4a453d;
+  --text-strong: #2b2721;
+  --muted: #979186;
 
   --accent: #c0692f;      /* 秋叶橙 */
   --accent-dim: #9a4f1f;
@@ -25,8 +25,8 @@
   --cyan: #4a7a86;        /* 静水蓝（链接） */
   --amber: #c98a2b;
 
-  --glow: 0 6px 18px rgba(154, 79, 31, 0.22);
-  --shadow: 0 6px 20px rgba(110, 88, 55, 0.12);
+  --glow: 0 6px 18px rgba(154, 79, 31, 0.2);
+  --shadow: 0 4px 16px rgba(90, 78, 58, 0.08);
 
   --radius: 12px;
 
@@ -65,26 +65,25 @@ body {
   background-image:
     radial-gradient(
       ellipse 700px 380px at 85% -5%,
-      rgba(224, 178, 116, 0.4),
+      rgba(224, 178, 116, 0.12),
       rgba(224, 178, 116, 0) 70%
     ),
     radial-gradient(
       ellipse 620px 420px at -10% 30%,
-      rgba(214, 166, 124, 0.32),
+      rgba(214, 166, 124, 0.1),
       rgba(214, 166, 124, 0) 72%
     ),
     radial-gradient(
       ellipse 520px 340px at 60% 100%,
-      rgba(184, 134, 47, 0.26),
+      rgba(184, 134, 47, 0.09),
       rgba(184, 134, 47, 0) 72%
     ),
     linear-gradient(
       135deg,
-      #fefaf0 0%,
-      #faf2df 22%,
-      #f4eacd 48%,
-      #eedfbe 74%,
-      #e8d5ac 100%
+      #fffefd 0%,
+      #fcfaf5 35%,
+      #f7f4ed 70%,
+      #f1ede3 100%
     );
   background-attachment: fixed;
   background-repeat: no-repeat;
@@ -230,7 +229,7 @@ a.tag:hover {
 .btn.ghost {
   border-color: var(--border-strong);
   color: var(--accent-dim);
-  background: rgba(255, 253, 246, 0.9);
+  background: rgba(255, 255, 253, 0.9);
   box-shadow: none;
 }
 
@@ -310,7 +309,7 @@ a.tag:hover {
 .view-compact .list .post-card {
   padding: 0.7rem 1.1rem;
   box-shadow: none;
-  background: rgba(255, 253, 246, 0.72);
+  background: rgba(255, 255, 253, 0.72);
 }
 
 .view-compact .list .post-card:hover {
@@ -367,7 +366,7 @@ a.tag:hover {
   padding: 0.55rem 0.9rem 0.55rem 2.2rem;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: rgba(255, 253, 246, 0.95);
+  background: rgba(255, 255, 253, 0.95);
   color: var(--text);
   font-family: var(--sans);
   font-size: 0.92rem;
@@ -400,7 +399,7 @@ a.tag:hover {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   overflow: hidden;
-  background: rgba(255, 253, 246, 0.95);
+  background: rgba(255, 255, 253, 0.95);
 }
 
 .view-toggle button {
@@ -500,7 +499,7 @@ a.tag:hover {
   border-collapse: collapse;
   margin: 1.4em 0;
   font-size: 0.92rem;
-  background: rgba(255, 253, 246, 0.9);
+  background: rgba(255, 255, 253, 0.9);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -542,7 +541,7 @@ a.tag:hover {
   padding: 0.35rem 0.8rem;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: rgba(255, 253, 246, 0.9);
+  background: rgba(255, 255, 253, 0.9);
   font-size: 0.9rem;
   color: var(--text);
 }
