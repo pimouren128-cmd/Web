@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { sortedEntries } from '../../utils/content';
+
+const notes = await sortedEntries('notes');
+
+// 按分类分组，保持顺序稳定
+const groups = new Map<string, typeof notes>();
+for (const note of notes) {
+  const key = note.data.category;
+  if (!groups.has(key)) groups.set(key, []);
+  groups.get(key)!.push(note);
+}
+---
+
+<BaseLayout title="笔记" description="速查手册、教程与碎片化知识。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> ls ./notes/</h1>
+    <p class="muted">速查手册、教程与碎片化知识 · 共 {notes.length} 篇</p>
+  </section>
+
+  {
+    [...groups.entries()].map(([category, items]) => (
+      <section class="container group">
+        <div class="g-head">
+          <span class="g-name">{category}</span>
+          <span class="muted small">{items.length} 条</span>
+        </div>
+        <div class="list">
+          {items.map((entry) => (
+            <PostCard entry={entry} />
+          ))}
+        </div>
+      </section>
+    ))
+  }
+
+  {
+    notes.length === 0 && (
+      <p class="muted container">
+        还没有笔记。在 <code>src/content/notes/</code> 下新建一个 .md 文件即可。
+      </p>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .group {
+    margin-top: 2rem;
+  }
+
+  .g-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px dashed var(--border-strong);
+    padding-bottom: 0.4rem;
+    margin-bottom: 1rem;
+  }
+
+  .g-name {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .g-name::before {
+    content: '📁 ';
+  }
+
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  code {
+    color: var(--cyan);
+  }
+</style>

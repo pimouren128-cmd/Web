@@ -1,0 +1,118 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sortedEntries } from '../../utils/content';
+import { formatDate, url } from '../../utils/url';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('notes', ({ data }) => !data.draft);
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const { title, description, pubDate, updatedDate, category, tags } =
+  entry.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="container prose">
+    <header class="art-head">
+      <a class="back" href={url('notes/')}>← 返回笔记列表</a>
+      <div class="crumb muted small">notes / {category} / {entry.id}.md</div>
+      <h1>{title}</h1>
+      <div class="meta muted small">
+        <span>📅 {formatDate(pubDate)}</span>
+        {updatedDate && <span>🔄 更新于 {formatDate(updatedDate)}</span>}
+        {tags.map((t) => <span class="tag">#{t}</span>)}
+      </div>
+      <p class="desc">{description}</p>
+    </header>
+
+    <hr />
+
+    <div class="body">
+      <Content />
+    </div>
+
+    {
+      headings.length > 0 && (
+        <aside class="card toc">
+          <div class="toc-title">📑 目录</div>
+          <ul>
+            {headings
+              .filter((h) => h.depth <= 3)
+              .map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+          </ul>
+        </aside>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .art-head {
+    padding-top: 3rem;
+  }
+
+  .back {
+    font-size: 0.88rem;
+  }
+
+  .crumb {
+    margin-top: 0.8rem;
+    color: var(--muted);
+  }
+
+  .crumb::before {
+    content: '> ';
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0.3rem 0 0.5rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .desc {
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .toc {
+    margin-top: 2.5rem;
+    font-size: 0.9rem;
+  }
+
+  .toc-title {
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc li {
+    padding: 0.2rem 0;
+  }
+
+  .toc li.d3 {
+    padding-left: 1.2rem;
+  }
+</style>

@@ -1,0 +1,264 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { sortedEntries } from '../utils/content';
+import { url } from '../utils/url';
+
+const posts = await sortedEntries('blog');
+const notes = await sortedEntries('notes');
+const latest = [...posts, ...notes]
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 5);
+
+const skills = ['TypeScript', 'Rust', 'Linux', 'Docker', 'Neovim', 'LLM'];
+---
+
+<BaseLayout title="void@blog">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <p class="hello muted">// hello, world</p>
+      <h1>
+        你好，我是 <span class="accent">Dev</span> <span class="caret"></span>
+      </h1>
+      <p class="intro">
+        这里是我的个人数字花园：发布<span class="accent">博客</span>长文、
+        沉淀<span class="accent">笔记</span>速查。键盘敲下的每一行代码，
+        都值得被记录。
+      </p>
+
+      <div class="terminal card">
+        <div class="t-bar">
+          <i></i><i></i><i></i>
+          <span>bash — 80×24</span>
+        </div>
+        <div class="t-body">
+          <p><span class="ps">➜</span> <span class="dir">~</span> whoami</p>
+          <p class="out">developer / writer / open-source enjoyer</p>
+          <p><span class="ps">➜</span> <span class="dir">~</span> ls ./interests</p>
+          <p class="out">{skills.map((s) => `[${s}]`).join(' ')}</p>
+          <p>
+            <span class="ps">➜</span> <span class="dir">~</span> echo
+            $STATUS<span class="blink">▊</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex mt-4">
+        <a class="btn" href={url('blog/')}>→ 进入博客</a>
+        <a class="btn ghost" href={url('notes/')}>查看笔记</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 最新内容 -->
+  <section class="container mt-4">
+    <div class="sec-head">
+      <h2 class="sec-title">./latest</h2>
+      <a class="more" href={url('blog/')}>全部文章 →</a>
+    </div>
+    <div class="list">
+      {latest.map((entry) => <PostCard entry={entry} />)}
+    </div>
+    {
+      latest.length === 0 && (
+        <p class="muted">暂无内容，去 src/content/ 下新建一个 .md 文件吧。</p>
+      )
+    }
+  </section>
+
+  <!-- 三个入口 -->
+  <section class="container mt-4 grid3">
+    <a class="card cell" href={url('/')}>
+      <div class="ico">⌂</div>
+      <h3>首页</h3>
+      <p class="muted small">自我介绍与最新动态的入口。</p>
+    </a>
+    <a class="card cell" href={url('blog/')}>
+      <div class="ico">✎</div>
+      <h3>博客 / blog</h3>
+      <p class="muted small">技术长文、踩坑记录与深度思考。</p>
+    </a>
+    <a class="card cell" href={url('notes/')}>
+      <div class="ico">☰</div>
+      <h3>笔记 / notes</h3>
+      <p class="muted small">速查手册、教程与碎片化知识。</p>
+    </a>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 4.5rem 0 2rem;
+  }
+
+  .hello {
+    font-size: 0.9rem;
+    letter-spacing: 0.08em;
+  }
+
+  h1 {
+    margin: 0.3rem 0 0.6rem;
+  }
+
+  .accent {
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.05em;
+    background: var(--accent);
+    vertical-align: text-bottom;
+    animation: blink 1.1s steps(2, start) infinite;
+    box-shadow: var(--glow);
+  }
+
+  @keyframes blink {
+    to {
+      visibility: hidden;
+    }
+  }
+
+  .intro {
+    max-width: 640px;
+    color: var(--muted);
+    font-size: 1.02rem;
+  }
+
+  /* 终端窗口 */
+  .terminal {
+    margin-top: 2rem;
+    max-width: 680px;
+    padding: 0;
+    overflow: hidden;
+    background: #0b1117;
+  }
+
+  .t-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0.55rem 0.9rem;
+    background: #131b24;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .t-bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: block;
+  }
+
+  .t-bar i:nth-child(1) {
+    background: #ff5f57;
+  }
+  .t-bar i:nth-child(2) {
+    background: #febc2e;
+  }
+  .t-bar i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .t-bar span {
+    margin-left: 0.6rem;
+  }
+
+  .t-body {
+    padding: 1rem 1.2rem;
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+
+  .t-body p {
+    margin: 0;
+  }
+
+  .ps {
+    color: var(--accent);
+  }
+
+  .dir {
+    color: var(--cyan);
+  }
+
+  .out {
+    color: var(--muted);
+    padding-left: 1.1rem;
+  }
+
+  .blink {
+    color: var(--accent);
+    animation: blink 1s steps(2, start) infinite;
+  }
+
+  /* 板块标题 */
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px dashed var(--border-strong);
+    padding-bottom: 0.5rem;
+  }
+
+  .sec-title {
+    margin: 0;
+    font-size: 1.25rem;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+  }
+
+  .sec-title::before {
+    content: '# ';
+    color: var(--muted);
+  }
+
+  .more {
+    font-size: 0.88rem;
+  }
+
+  .list {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.2rem;
+  }
+
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .cell {
+    display: block;
+    color: inherit;
+  }
+
+  .cell:hover {
+    text-shadow: none;
+    color: inherit;
+  }
+
+  .cell h3 {
+    margin: 0.4rem 0 0.3rem;
+    font-size: 1.05rem;
+  }
+
+  .cell p {
+    margin: 0;
+  }
+
+  .ico {
+    font-size: 1.3rem;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+</style>

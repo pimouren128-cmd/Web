@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { sortedEntries } from '../../utils/content';
+
+const posts = await sortedEntries('blog');
+---
+
+<BaseLayout title="博客" description="技术长文、踩坑记录与深度思考。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> cat ./blog/*.md</h1>
+    <p class="muted">技术长文、踩坑记录与深度思考 · 共 {posts.length} 篇</p>
+  </section>
+
+  <section class="container list">
+    {posts.map((entry) => <PostCard entry={entry} />)}
+    {
+      posts.length === 0 && (
+        <p class="muted">
+          还没有文章。在 <code>src/content/blog/</code> 下新建一个 .md 文件即可。
+        </p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .list {
+    display: grid;
+    gap: 1rem;
+  }
+
+  code {
+    color: var(--cyan);
+  }
+</style>

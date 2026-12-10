@@ -1,0 +1,52 @@
+---
+import { url } from '../utils/url';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container inner">
+    <div class="line">
+      <span class="ok">●</span>
+      <span>built with <a href="https://astro.build" target="_blank" rel="noopener">Astro</a></span>
+      <span class="sep">|</span>
+      <span>© {year} void@blog</span>
+      <span class="sep">|</span>
+      <a href={url('blog/')}>博客</a>
+      <a href={url('notes/')}>笔记</a>
+    </div>
+    <div class="line muted small">
+      exit code: 0 — 愿代码无 bug，上线一次通过。
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--border);
+    background: rgba(13, 19, 26, 0.75);
+  }
+
+  .inner {
+    padding: 1.6rem 0 2rem;
+  }
+
+  .line {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+  }
+
+  .ok {
+    color: var(--accent);
+    text-shadow: var(--glow);
+    font-size: 0.7rem;
+  }
+
+  .sep {
+    color: var(--border-strong);
+  }
+</style>

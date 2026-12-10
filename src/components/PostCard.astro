@@ -1,0 +1,90 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { entryUrl } from '../utils/content';
+import { formatDate } from '../utils/url';
+
+interface Props {
+  entry: CollectionEntry<'blog'> | CollectionEntry<'notes'>;
+}
+
+const { entry } = Astro.props;
+const { title, description, pubDate, tags } = entry.data;
+const category = entry.collection === 'notes' ? entry.data.category : '博客';
+---
+
+<article class="card post-card">
+  <div class="meta">
+    <span class="cat">{category}</span>
+    <span class="date">{formatDate(pubDate)}</span>
+  </div>
+  <h3 class="title">
+    <a href={entryUrl(entry)}>{title}</a>
+  </h3>
+  <p class="desc">{description}</p>
+  {
+    tags.length > 0 && (
+      <div class="tags">
+        {tags.map((t) => (
+          <span class="tag">#{t}</span>
+        ))}
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .post-card {
+    display: block;
+    padding: 1.1rem 1.3rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .cat {
+    color: var(--accent);
+    border: 1px solid rgba(0, 229, 155, 0.35);
+    background: rgba(0, 229, 155, 0.07);
+    border-radius: 4px;
+    padding: 0 0.45rem;
+  }
+
+  .date::before {
+    content: '⏱ ';
+    opacity: 0.6;
+  }
+
+  .title {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .title a {
+    color: var(--text-strong);
+  }
+
+  .title a:hover {
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.65;
+  }
+
+  .tags {
+    margin-top: 0.7rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+</style>
