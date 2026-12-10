@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogList from '../../components/BlogList.astro';
+import { sortedEntries, pinFirst } from '../../utils/content';
+
+const all = pinFirst(await sortedEntries('blog'));
+const pageSize = 10;
+const lastPage = Math.max(1, Math.ceil(all.length / pageSize));
+const entries = all.slice(0, pageSize);
+---
+
+<BaseLayout title="博客" description="技术长文、踩坑记录与深度思考。">
+  <BlogList entries={entries} all={all} currentPage={1} lastPage={lastPage} />
+</BaseLayout>

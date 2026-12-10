@@ -1,0 +1,93 @@
+---
+import PostCard from './PostCard.astro';
+import ListToolbar, { type ListItem } from './ListToolbar.astro';
+import { type BlogEntry, readMinutes, categoryLabel } from '../utils/content';
+import { formatDate, url } from '../utils/url';
+
+interface Props {
+  /** 当前页的文章 */
+  entries: BlogEntry[];
+  /** 全部文章（用于跨分页搜索） */
+  all: BlogEntry[];
+  currentPage: number;
+  lastPage: number;
+}
+
+const { entries, all, currentPage, lastPage } = Astro.props;
+
+/** 分页链接：第 1 页 /blog/，其余 /blog/page/n/ */
+const pageHref = (n: number) => (n === 1 ? url('blog/') : url(`blog/page/${n}/`));
+const prevHref = currentPage > 1 ? pageHref(currentPage - 1) : null;
+const nextHref = currentPage < lastPage ? pageHref(currentPage + 1) : null;
+---
+
+<section class="container page-head">
+  <h1><span class="prompt">➜</span> cat ./blog/*.md</h1>
+  <p class="muted">
+    技术长文、踩坑记录与深度思考 · 共 {all.length} 篇 · 第 {currentPage} / {lastPage} 页
+  </p>
+</section>
+
+<section class="container">
+  <ListToolbar items={all.map((e) => ({
+    title: e.data.title,
+    desc: e.data.description,
+    url: url(`blog/${e.data.category}/${e.id}/`),
+    date: formatDate(e.data.pubDate),
+    category: e.data.category,
+    categoryLabel: categoryLabel(e.data.category),
+    catUrl: url(`blog/${e.data.category}/`),
+    tags: e.data.tags,
+    pinned: e.data.pinned,
+    minutes: readMinutes(e.body),
+  }))} />
+
+  <div class="list" id="post-list">
+    {entries.map((entry) => <PostCard entry={entry} />)}
+  </div>
+
+  {
+    lastPage > 1 && (
+      <nav class="pagination" id="pagination">
+        {prevHref ? (
+          <a href={prevHref}>← 上一页</a>
+        ) : (
+          <span class="disabled">← 上一页</span>
+        )}
+        {Array.from({ length: lastPage }, (_, i) => i + 1).map((n) =>
+          n === currentPage ? (
+            <span class="current">{n}</span>
+          ) : (
+            <a href={pageHref(n)}>{n}</a>
+          )
+        )}
+        {nextHref ? (
+          <a href={nextHref}>下一页 →</a>
+        ) : (
+          <span class="disabled">下一页 →</span>
+        )}
+      </nav>
+    )
+  }
+</section>
+
+<style>
+  .page-head {
+    padding: 3rem 0 0.5rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .pagination .disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+</style>

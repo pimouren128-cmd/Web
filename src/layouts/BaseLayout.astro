@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import LeafBackground from '../components/LeafBackground.astro';
 import MusicPlayer from '../components/MusicPlayer.astro';
+import Engagement from '../components/Engagement.astro';
 import { url } from '../utils/url';
 import { siteConfig } from '../config/site';
 
@@ -50,5 +51,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </main>
     <Footer />
     <MusicPlayer />
+    <Engagement />
   </body>
 </html>

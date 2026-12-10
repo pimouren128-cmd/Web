@@ -8,7 +8,12 @@ export interface ListItem {
   desc: string;
   url: string;
   date: string;
+  /** 分类 slug（用于链接 /blog/<slug>/） */
   category: string;
+  /** 分类显示名 */
+  categoryLabel?: string;
+  /** 分类聚合页链接（不传则不可点） */
+  catUrl?: string;
   tags: string[];
   pinned?: boolean;
   minutes: number;
@@ -95,23 +100,41 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1] - a[1]);
         ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]
     );
 
+  const tagHTML = (tags) => {
+    if (!tags || !tags.length) return '';
+    const shown = tags.slice(0, 2);
+    const rest = tags.slice(2);
+    const restHTML = rest.length
+      ? ` <button type="button" class="tag tag-more" data-rest="${
+          esc(rest.join(','))
+        }">+${rest.length}</button><span class="tag-rest" hidden>${rest
+          .map((t) => `<span class="tag">#${esc(t)}</span>`)
+          .join('')}</span>`
+      : '';
+    return `<div class="tags">${shown
+      .map((t) => `<span class="tag">#${esc(t)}</span>`)
+      .join('')}${restHTML}</div>`;
+  };
+
   const cardHTML = (it) => `
     <article class="card post-card">
       <div class="meta">
         ${it.pinned ? '<span class="pin">📌 置顶</span>' : ''}
-        <span class="cat">${esc(it.category)}</span>
+        ${
+          it.catUrl
+            ? `<a class="cat" href="${esc(it.catUrl)}">${esc(
+                it.categoryLabel || it.category
+              )}</a>`
+            : `<span class="cat">${esc(it.categoryLabel || it.category)}</span>`
+        }
         <span class="date">${esc(it.date)}</span>
         <span class="read">⏱ ${it.minutes} 分钟</span>
+        <span class="views">👁 <b data-read="${esc(it.url)}">0</b></span>
+        <button type="button" class="like" data-like="${esc(it.url)}">❤ <b>0</b></button>
       </div>
       <h3 class="title"><a href="${esc(it.url)}">${esc(it.title)}</a></h3>
       <p class="desc">${esc(it.desc)}</p>
-      ${
-        it.tags && it.tags.length
-          ? `<div class="tags">${it.tags
-              .map((t) => `<span class="tag">#${esc(t)}</span>`)
-              .join('')}</div>`
-          : ''
-      }
+      ${tagHTML(it.tags)}
     </article>`;
 
   const render = () => {
@@ -165,6 +188,7 @@ const tags = [...tagMap.entries()].sort((a, b) => b[1] - a[1]);
     tagButtons.forEach((b) =>
       b.classList.toggle('active', b.dataset.tag === activeTag)
     );
+    window.dispatchEvent(new Event('list-updated'));
   };
 
   searchInput?.addEventListener('input', render);

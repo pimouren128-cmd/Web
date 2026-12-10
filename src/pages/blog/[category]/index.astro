@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PostCard from '../../../components/PostCard.astro';
+import ListToolbar, {
+  type ListItem,
+} from '../../../components/ListToolbar.astro';
+import {
+  sortedEntries,
+  pinFirst,
+  readMinutes,
+  categoryLabel,
+} from '../../../utils/content';
+import { formatDate, url } from '../../../utils/url';
+
+export async function getStaticPaths() {
+  const all = pinFirst(await sortedEntries('blog'));
+  const byCat = new Map<string, typeof all>();
+  for (const e of all) {
+    const c = e.data.category;
+    if (!byCat.has(c)) byCat.set(c, []);
+    byCat.get(c)!.push(e);
+  }
+  return [...byCat.entries()].map(([category, items]) => ({
+    params: { category },
+    props: { items },
+  }));
+}
+
+const { category } = Astro.params;
+const { items } = Astro.props;
+
+const label = categoryLabel(category!);
+
+const listItems: ListItem[] = items.map((e) => ({
+  title: e.data.title,
+  desc: e.data.description,
+  url: url(`blog/${e.data.category}/${e.id}/`),
+  date: formatDate(e.data.pubDate),
+  category: e.data.category,
+  categoryLabel: categoryLabel(e.data.category),
+  catUrl: url(`blog/${e.data.category}/`),
+  tags: e.data.tags,
+  pinned: e.data.pinned,
+  minutes: readMinutes(e.body),
+}));
+---
+
+<BaseLayout title={`分类：${label}`} description={`分类 ${label} 下的全部文章。`}>
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> ls ./blog/{category}/</h1>
+    <p class="muted">
+      分类 <span class="tag">{label}</span> 下共 {items.length} 篇 ·
+      <a href={url('blog/')}>返回全部文章</a>
+    </p>
+  </section>
+
+  <section class="container">
+    <ListToolbar items={listItems} />
+    <div class="list" id="post-list">
+      {items.map((entry) => <PostCard entry={entry} />)}
+    </div>
+    {
+      items.length === 0 && (
+        <p class="muted">这个分类下还没有文章。</p>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 0.5rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+</style>

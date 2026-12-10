@@ -1,19 +1,22 @@
 # void@blog · 秋日卡其个人博客
 
-基于 [Astro](https://astro.build) 构建的静态个人博客，包含 **首页 / 博客 / 笔记 / 时间线 / 说说 / 项目 / 友链 / 标签** 等栏目，
+基于 [Astro](https://astro.build) 构建的静态个人博客，包含 **首页 / 文稿 / 手记 / 时光 / 一言 / 碎碎念 / 项目 / 友链 / 标签** 等栏目，
 秋日卡其配色 + 飘落树叶特效，可免费部署到 GitHub Pages。
 
 ## ✨ 功能
 
-- **双视图**：博客 / 笔记列表支持「卡片 / 紧凑」一键切换（localStorage 记住选择）
-- **搜索 + 标签筛选**：列表页实时搜索（跨分页）、点标签筛选，另有 `/tags/` 标签云
-- **置顶 + 分页**：`pinned: true` 置顶，博客列表每页 10 篇
-- **时间线**：`/timeline/` 按年月倒序汇总所有文章、笔记、说说
-- **说说**：`/says/` 碎片化短内容
+- **分类路径**：博客文章按分类归档（`/blog/tech/文章名/`），分类可点进 `/blog/tech/` 聚合页
+- **双视图**：文稿 / 手记列表支持「卡片 / 紧凑」一键切换（localStorage 记住选择）
+- **搜索 + 标签筛选**：列表页实时搜索（跨分页）、点标签筛选，另有 `/tags/` 标签云、标签 `+N` 折叠
+- **阅读数 + 点赞**：列表显示本机阅读计数与本地点赞，详情页为不蒜子真实统计
+- **置顶 + 分页**：`pinned: true` 置顶，文稿每页 10 篇、手记每页 5 封
+- **Letter 手记**：`/notes/` 按月分组 + LETTER 编号 + 心情/天气徽章，最新一封展开置顶
+- **时光**：`/timeline/` 统计头（总篇数 / 今年第几天 / 年度进度 / 今日进度）+ 搜索 + 舒/密切换
+- **一言**：`/says/` 名言收藏卡（大引号 + 出处/作者/日期）
+- **碎碎念**：`/murmur/` 碎片化短内容
 - **项目 / 友链**：改 `src/data/*.json` 即可，无需碰模板
 - **RSS + Sitemap**：`/feed.xml`、`/sitemap-index.xml` 自动生成
 - **评论区**：giscus（GitHub Discussions 存储，免费无后端）
-- **阅读数**：不蒜子统计
 - **落叶特效 + 背景音乐**：顶栏 🍂 与页脚开关控制，状态持久化
 
 ## 本地运行
@@ -33,9 +36,10 @@ npm run preview # 本地预览构建结果
 
 | 栏目 | 目录 | 列表页 | 详情页 |
 | --- | --- | --- | --- |
-| 博客 | `src/content/blog/` | `/blog/` | `/blog/<文件名>/` |
-| 笔记 | `src/content/notes/` | `/notes/` | `/notes/<文件名>/` |
-| 说说 | `src/content/says/` | `/says/` | —（正文即内容） |
+| 文稿（博客） | `src/content/blog/` | `/blog/`（分类页 `/blog/<分类>/`） | `/blog/<分类>/<文件名>/` |
+| 手记（笔记） | `src/content/notes/` | `/notes/` | `/notes/<文件名>/` |
+| 碎碎念 | `src/content/says/` | `/murmur/` | —（正文即内容） |
+| 一言 | `src/content/quotes/` | `/says/` | —（frontmatter 即内容） |
 
 新建一个 `.md` 文件，写好 frontmatter 即可，无需改任何页面代码：
 
@@ -44,6 +48,7 @@ npm run preview # 本地预览构建结果
 title: 标题
 description: 摘要
 pubDate: 2026-12-10
+category: tech    # 博客分类，决定 URL 与聚合页
 tags: [标签1, 标签2]
 pinned: false
 ---
@@ -51,8 +56,8 @@ pinned: false
 正文……
 ```
 
-笔记额外支持 `category: 工具`，说说只需要 `date`（可选 `mood`、`tags`）。
-`draft: true` 的内容不会发布。
+手记额外支持 `mood`、`weather`、`cover`；碎碎念只需要 `date`（可选 `mood`、`tags`）；
+一言用 `text`、`source`、`author`、`date`。`draft: true` 的内容不会发布。
 
 > 详细图文教程见站内文章：**笔记 → 《使用教程：如何在本站发布新内容》**
 > （源文件：`src/content/notes/how-to-publish.md`）
@@ -103,11 +108,11 @@ pinned: false
 │   ├── components/                # Header / Footer / PostCard / ListToolbar /
 │   │                              # LeafBackground / MusicPlayer / Comments / PageViews
 │   ├── config/site.ts             # 站点配置（giscus、音乐、社交链接）
-│   ├── content/                   # ✍️ 博客 / 笔记 / 说说的 Markdown 内容
+│   ├── content/                   # ✍️ 文稿 / 手记 / 碎碎念 / 一言的 Markdown 内容
 │   ├── content.config.ts          # 内容集合 schema 定义
 │   ├── data/                      # friends.json / projects.json
 │   ├── layouts/BaseLayout.astro   # 页面外壳
-│   ├── pages/                     # 路由（首页、blog、notes、timeline、says、tags…）
+│   ├── pages/                     # 路由（首页、blog 分类、notes、timeline、says、murmur、tags…）
 │   ├── styles/global.css          # 秋日卡其主题 + 列表/工具条样式
 │   └── utils/                     # 工具函数
 ├── astro.config.mjs               # Astro 配置（site / base / 代码高亮 / sitemap）

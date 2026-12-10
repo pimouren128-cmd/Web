@@ -3,6 +3,8 @@ title: Git 常用命令速查
 description: 日常最高频的 Git 命令一页速查：分支、暂存、撤销与远程协作。
 pubDate: 2026-12-08
 category: 工具
+mood: 😎
+weather: 晴
 tags: [Git, 速查]
 ---
 

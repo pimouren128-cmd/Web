@@ -1,7 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { entryUrl, readMinutes } from '../utils/content';
-import { formatDate } from '../utils/url';
+import {
+  entryUrl,
+  readMinutes,
+  categoryLabel,
+} from '../utils/content';
+import { formatDate, url } from '../utils/url';
 
 interface Props {
   entry: CollectionEntry<'blog'> | CollectionEntry<'notes'>;
@@ -10,16 +14,30 @@ interface Props {
 const { entry } = Astro.props;
 const { title, description, pubDate, tags } = entry.data;
 const pinned = 'pinned' in entry.data && entry.data.pinned;
-const category = entry.collection === 'notes' ? entry.data.category : '博客';
+const isBlog = entry.collection === 'blog';
+const cat = entry.data.category;
+const catLabel = isBlog ? categoryLabel(cat) : cat;
+const catUrl = isBlog ? url(`blog/${cat}/`) : null;
 const minutes = readMinutes(entry.body);
+const key = entryUrl(entry);
 ---
 
-<article class="card post-card" data-title={title} data-desc={description}>
+<article class="card post-card">
   <div class="meta">
     {pinned && <span class="pin">📌 置顶</span>}
-    <span class="cat">{category}</span>
+    {
+      catUrl ? (
+        <a class="cat" href={catUrl}>
+          {catLabel}
+        </a>
+      ) : (
+        <span class="cat">{catLabel}</span>
+      )
+    }
     <span class="date">{formatDate(pubDate)}</span>
     <span class="read">⏱ {minutes} 分钟</span>
+    <span class="views">👁 <b data-read={key}>0</b></span>
+    <button type="button" class="like" data-like={key}>❤ <b>0</b></button>
   </div>
   <h3 class="title">
     <a href={entryUrl(entry)}>{title}</a>
@@ -28,10 +46,149 @@ const minutes = readMinutes(entry.body);
   {
     tags.length > 0 && (
       <div class="tags">
-        {tags.map((t) => (
+        {tags.slice(0, 2).map((t) => (
           <span class="tag">#{t}</span>
         ))}
+        {tags.length > 2 && (
+          <button
+            type="button"
+            class="tag tag-more"
+            data-rest={tags.slice(2).join(',')}
+          >
+            +{tags.length - 2}
+          </button>
+        )}
+        {tags.length > 2 && (
+          <span class="tag-rest" hidden>
+            {tags.slice(2).map((t) => (
+              <span class="tag">#{t}</span>
+            ))}
+          </span>
+        )}
       </div>
     )
   }
 </article>
+
+<style>
+  .post-card {
+    display: block;
+    padding: 1.1rem 1.3rem;
+  }
+
+  .meta {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .pin {
+    color: var(--rust);
+    background: rgba(181, 67, 47, 0.12);
+    border: 1px solid rgba(181, 67, 47, 0.35);
+    border-radius: 999px;
+    padding: 0 0.5rem;
+  }
+
+  .cat {
+    color: var(--accent-dim);
+    border: 1px solid rgba(192, 105, 47, 0.35);
+    background: rgba(224, 178, 116, 0.3);
+    border-radius: 999px;
+    padding: 0 0.55rem;
+  }
+
+  a.cat:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: none;
+  }
+
+  .date::before {
+    content: '📅 ';
+    opacity: 0.7;
+  }
+
+  .title {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.15rem;
+  }
+
+  .title a {
+    color: var(--text-strong);
+  }
+
+  .title a:hover {
+    color: var(--accent-dim);
+    box-shadow: none;
+  }
+
+  .desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+
+  .tags {
+    margin-top: 0.7rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  /* ---------- 紧凑视图（innei 风） ---------- */
+  :global(.list.compact) .post-card,
+  :global(.view-compact) .post-card {
+    padding: 0.7rem 1.1rem;
+    box-shadow: none;
+    background: rgba(255, 253, 246, 0.75);
+  }
+
+  :global(.list.compact) .post-card:hover,
+  :global(.view-compact) .post-card:hover {
+    transform: none;
+    background: var(--panel-2);
+  }
+
+  :global(.list.compact) .meta,
+  :global(.view-compact) .meta {
+    margin-bottom: 0.1rem;
+    font-size: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  :global(.list.compact) .title,
+  :global(.view-compact) .title {
+    font-size: 1rem;
+    margin: 0;
+  }
+
+  :global(.list.compact) .desc,
+  :global(.view-compact) .desc {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 0.2rem;
+  }
+
+  :global(.list.compact) .tags,
+  :global(.view-compact) .tags {
+    margin-top: 0.4rem;
+  }
+
+  :global(.list.compact) .tags .tag,
+  :global(.view-compact) .tags .tag {
+    font-size: 0.72rem;
+    padding: 0 0.45rem;
+  }
+</style>

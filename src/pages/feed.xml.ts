@@ -15,7 +15,7 @@ export async function GET(context: APIContext) {
       title: p.data.title,
       description: p.data.description,
       pubDate: p.data.pubDate,
-      link: `${base}/blog/${p.id}/`,
+      link: `${base}/blog/${p.data.category}/${p.id}/`,
     })),
     ...notes.map((n) => ({
       title: `[笔记] ${n.data.title}`,
@@ -27,7 +27,7 @@ export async function GET(context: APIContext) {
       title: `[说说] ${s.body?.trim().split('\n')[0] ?? '一条说说'}`,
       description: s.body?.trim().slice(0, 120),
       pubDate: s.data.date,
-      link: `${base}/says/`,
+      link: `${base}/murmur/`,
     })),
   ].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
 

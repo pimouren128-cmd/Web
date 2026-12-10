@@ -1,8 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {
-  sortedEntries,
-} from '../utils/content';
+import { sortedEntries, monthNum, dayNum, categoryLabel } from '../utils/content';
 import { formatDate, url } from '../utils/url';
 
 const posts = await sortedEntries('blog');
@@ -15,6 +13,8 @@ type Row = {
   title: string;
   href?: string;
   extra?: string;
+  mood?: string;
+  weather?: string;
 };
 
 const rows: Row[] = [
@@ -22,22 +22,25 @@ const rows: Row[] = [
     date: p.data.pubDate,
     kind: '博客',
     title: p.data.title,
-    href: url(`blog/${p.id}/`),
-    extra: p.data.tags[0],
+    href: url(`blog/${p.data.category}/${p.id}/`),
+    extra: `${categoryLabel(p.data.category)} · 博文`,
   })),
   ...notes.map<Row>((n) => ({
     date: n.data.pubDate,
     kind: '笔记',
     title: n.data.title,
     href: url(`notes/${n.id}/`),
-    extra: n.data.category,
+    extra: '手记',
+    mood: n.data.mood,
+    weather: n.data.weather,
   })),
   ...says.map<Row>((s) => ({
     date: s.data.date,
     kind: '说说',
     title: s.body?.trim().split('\n')[0] ?? '一条说说',
-    href: url('says/'),
-    extra: s.data.mood,
+    href: url('murmur/'),
+    extra: '碎碎念',
+    mood: s.data.mood,
   })),
 ].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 
@@ -51,50 +54,165 @@ for (const r of rows) {
   if (!months.has(m)) months.set(m, []);
   months.get(m)!.push(r);
 }
+
+// 统计头
+const now = new Date();
+const yearStart = new Date(now.getFullYear(), 0, 1);
+const daysInYear =
+  (new Date(now.getFullYear() + 1, 0, 1).valueOf() - yearStart.valueOf()) /
+  86400000;
+const dayOfYear = Math.floor((now.valueOf() - yearStart.valueOf()) / 86400000) + 1;
+const yearProgress = ((dayOfYear / daysInYear) * 100).toFixed(2);
+const todaySeconds =
+  now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+const todayProgress = ((todaySeconds / 86400) * 100).toFixed(2);
+const totalCount = rows.length;
+
+// 每年篇数
+const yearCounts = new Map<number, number>();
+for (const [y, months] of years) {
+  let c = 0;
+  for (const list of months.values()) c += list.length;
+  yearCounts.set(y, c);
+}
 ---
 
-<BaseLayout title="时间线" description="按时间倒序的全部文章、笔记与说说。">
+<BaseLayout title="时光" description="按时间倒序的全部文章、笔记与说说。">
   <section class="container page-head">
     <h1><span class="prompt">➜</span> git log --all</h1>
-    <p class="muted">按时间倒序排列的全部内容 · 共 {rows.length} 条</p>
+    <p class="muted">按时间倒序排列的全部内容 · 共 {totalCount} 条</p>
   </section>
 
-  <section class="container timeline">
+  <!-- 统计头 -->
+  <section class="container">
+    <div class="stats card">
+      <div class="stat main">
+        <b>{totalCount}</b>
+        <span class="muted small">篇，再接再厉</span>
+      </div>
+      <div class="stat">
+        <b>{String(dayOfYear).padStart(3, '0')}</b>
+        <span class="muted small">今年第几天</span>
+      </div>
+      <div class="stat">
+        <b>{yearProgress}<i>%</i></b>
+        <span class="muted small">年度进度</span>
+      </div>
+      <div class="stat">
+        <b>{todayProgress}<i>%</i></b>
+        <span class="muted small">今日进度</span>
+      </div>
+      <p class="motto">「活在当下，珍惜眼下」</p>
+    </div>
+  </section>
+
+  <!-- 工具条：搜索 + 舒/密 -->
+  <section class="container tl-tools">
+    <div class="search-box">
+      <input
+        id="tl-search"
+        type="search"
+        placeholder="搜索时光轴…"
+        autocomplete="off"
+      />
+    </div>
+    <div class="view-toggle" role="group" aria-label="密度切换">
+      <button type="button" data-density="relaxed">舒</button>
+      <button type="button" data-density="dense">密</button>
+    </div>
+  </section>
+
+  <section class="container timeline" id="timeline" data-density="relaxed">
     {
       [...years.entries()].map(([year, months]) => (
         <div class="year">
-          <h2 class="year-head">{year}</h2>
-          {[...months.entries()].sort((a, b) => b[0] - a[0]).map(([month, list]) => (
-            <div class="month">
-              <div class="month-label">
-                {String(month).padStart(2, '0')} 月
+          <h2 class="year-head">
+            {year}
+            <span class="y-count">本年 {yearCounts.get(year)} 篇</span>
+          </h2>
+          {[...months.entries()]
+            .sort((a, b) => b[0] - a[0])
+            .map(([month, list]) => (
+              <div class="month">
+                <div class="month-label">
+                  {monthNum(new Date(year, month - 1, 1))} · {month} 月
+                </div>
+                <ul class="entries">
+                  {list.map((r) => (
+                    <li class="row" data-title={r.title.toLowerCase()}>
+                      <span class="d">
+                        {monthNum(r.date)}·{dayNum(r.date)}
+                      </span>
+                      <span class:list={['kind', r.kind.toLowerCase()]}>
+                        {r.kind}
+                      </span>
+                      {r.href ? (
+                        <a class="t" href={r.href}>
+                          {r.title}
+                        </a>
+                      ) : (
+                        <span class="t">{r.title}</span>
+                      )}
+                      <span class="extra">{r.extra}</span>
+                      {r.mood && <span class="badge mood">心情：{r.mood}</span>}
+                      {r.weather && <span class="badge weather">天气：{r.weather}</span>}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <ul class="entries">
-                {list.map((r) => (
-                  <li class="row">
-                    <span class="dot" />
-                    <span class="d">{formatDate(r.date)}</span>
-                    <span class:list={['kind', r.kind.toLowerCase()]}>
-                      {r.kind}
-                    </span>
-                    {r.href ? (
-                      <a class="t" href={r.href}>
-                        {r.title}
-                      </a>
-                    ) : (
-                      <span class="t">{r.title}</span>
-                    )}
-                    {r.extra && <span class="extra">{r.extra}</span>}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+            ))}
         </div>
       ))
     }
+    <p class="muted empty" id="tl-empty" hidden>没有找到匹配的记录 🍂</p>
   </section>
 </BaseLayout>
+
+<script>
+  const box = document.getElementById('timeline');
+  const input = document.getElementById('tl-search') as HTMLInputElement;
+  const empty = document.getElementById('tl-empty');
+  const btns = document.querySelectorAll('.tl-tools .view-toggle button');
+
+  const density = localStorage.getItem('tl-density') || 'relaxed';
+  const applyDensity = (d: string) => {
+    box?.setAttribute('data-density', d);
+    btns.forEach((b) =>
+      b.classList.toggle('active', (b as HTMLElement).dataset.density === d)
+    );
+    localStorage.setItem('tl-density', d);
+  };
+  btns.forEach((b) =>
+    b.addEventListener('click', () =>
+      applyDensity((b as HTMLElement).dataset.density || 'relaxed')
+    )
+  );
+  applyDensity(density);
+
+  input?.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    let shown = 0;
+    document.querySelectorAll<HTMLLIElement>('.entries .row').forEach((row) => {
+      const hit = !q || (row.dataset.title || '').includes(q);
+      row.hidden = !hit;
+      if (hit) shown++;
+    });
+    // 隐藏空的月份与年份
+    document.querySelectorAll<HTMLElement>('.month').forEach((m) => {
+      const any = [...m.querySelectorAll<HTMLElement>('.entries .row')].some(
+        (r) => !r.hidden
+      );
+      m.hidden = !any;
+    });
+    document.querySelectorAll<HTMLElement>('.year').forEach((y) => {
+      const any = [...y.querySelectorAll<HTMLElement>('.month')].some(
+        (m) => !m.hidden
+      );
+      y.hidden = !any;
+    });
+    if (empty) empty.hidden = shown > 0;
+  });
+</script>
 
 <style>
   .page-head {
@@ -111,8 +229,99 @@ for (const r of rows) {
     margin-right: 0.4rem;
   }
 
+  /* ---------- 统计头 ---------- */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1rem;
+    align-items: center;
+    padding: 1.2rem 1.4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat b {
+    display: block;
+    font-family: var(--hand);
+    font-size: 2rem;
+    line-height: 1.15;
+    color: var(--accent-dim);
+  }
+
+  .stat b i {
+    font-style: normal;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .stat.main b {
+    font-size: 2.6rem;
+    color: var(--rust);
+  }
+
+  .motto {
+    grid-column: 1 / -1;
+    margin: 0.2rem 0 0;
+    text-align: center;
+    font-family: var(--hand);
+    color: var(--muted);
+    font-size: 0.95rem;
+    border-top: 1px dashed var(--border-strong);
+    padding-top: 0.7rem;
+  }
+
+  /* ---------- 工具条 ---------- */
+  .tl-tools {
+    display: flex;
+    gap: 0.7rem;
+    align-items: center;
+    margin-top: 1.2rem;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    position: relative;
+    flex: 1 1 240px;
+    min-width: 200px;
+  }
+
+  .search-box input {
+    width: 100%;
+    padding: 0.55rem 0.9rem 0.55rem 2.2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: rgba(255, 253, 246, 0.95);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-box input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(192, 105, 47, 0.15);
+  }
+
+  .search-box::before {
+    content: '🔍';
+    position: absolute;
+    left: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.8rem;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  /* ---------- 时间线 ---------- */
   .timeline {
-    max-width: 860px;
+    max-width: 880px;
+    margin-top: 1.5rem;
   }
 
   .year-head {
@@ -121,15 +330,26 @@ for (const r of rows) {
     margin: 2rem 0 0.5rem;
     font-size: 1.6rem;
     color: var(--accent-dim);
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
   }
 
   .year-head::before {
     content: '🍂 ';
   }
 
+  .y-count {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
   .month {
     display: grid;
-    grid-template-columns: 72px 1fr;
+    grid-template-columns: 88px 1fr;
     gap: 1rem;
     padding: 0.6rem 0;
     border-bottom: 1px dashed var(--border);
@@ -158,6 +378,7 @@ for (const r of rows) {
     font-size: 0.92rem;
     position: relative;
     padding-left: 1rem;
+    transition: opacity 0.15s ease;
   }
 
   .row::before {
@@ -171,10 +392,15 @@ for (const r of rows) {
     background: var(--border-strong);
   }
 
+  .row[hidden] {
+    display: none !important;
+  }
+
   .d {
     color: var(--muted);
     font-family: var(--mono);
-    font-size: 0.8rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
   }
 
   .kind {
@@ -182,6 +408,7 @@ for (const r of rows) {
     border-radius: 999px;
     padding: 0 0.5rem;
     border: 1px solid transparent;
+    flex: 0 0 auto;
   }
 
   .kind.博客 {
@@ -215,5 +442,67 @@ for (const r of rows) {
   .extra {
     color: var(--muted);
     font-size: 0.8rem;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    border-radius: 999px;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+  }
+
+  .badge.mood {
+    color: #8a6520;
+    border-color: rgba(184, 134, 47, 0.45);
+    background: rgba(184, 134, 47, 0.16);
+  }
+
+  .badge.weather {
+    color: var(--cyan);
+    border-color: rgba(74, 122, 134, 0.4);
+    background: rgba(74, 122, 134, 0.12);
+  }
+
+  /* 密度：舒 */
+  .timeline[data-density='relaxed'] .entries {
+    gap: 0.7rem;
+  }
+
+  .timeline[data-density='relaxed'] .row {
+    font-size: 0.95rem;
+    padding: 0.15rem 0 0.15rem 1rem;
+  }
+
+  /* 密度：密 */
+  .timeline[data-density='dense'] .entries {
+    gap: 0.15rem;
+  }
+
+  .timeline[data-density='dense'] .row {
+    font-size: 0.84rem;
+    padding: 0 0 0 1rem;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .timeline[data-density='dense'] .month {
+    padding: 0.35rem 0;
+  }
+
+  .timeline[data-density='dense'] .badge {
+    display: none;
+  }
+
+  .timeline[data-density='dense'] .t {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 2rem 0;
   }
 </style>

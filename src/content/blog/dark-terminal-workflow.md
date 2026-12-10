@@ -2,6 +2,7 @@
 title: 我的暗黑终端工作流
 description: 分享一套暗黑配色的终端工作区配置：Shell、编辑器、快捷键与效率工具。
 pubDate: 2026-12-06
+category: tech
 tags: [终端, 效率, Linux]
 ---
 

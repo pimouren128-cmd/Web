@@ -3,13 +3,14 @@ import { url } from '../utils/url';
 
 const nav = [
   { href: url('/'), label: '首页', key: 'home' },
-  { href: url('blog/'), label: '博客', key: 'blog' },
-  { href: url('notes/'), label: '笔记', key: 'notes' },
-  { href: url('timeline/'), label: '时间线', key: 'timeline' },
-  { href: url('says/'), label: '说说', key: 'says' },
+  { href: url('blog/'), label: '文稿', key: 'blog' },
+  { href: url('notes/'), label: '手记', key: 'notes' },
+  { href: url('timeline/'), label: '时光', key: 'timeline' },
+  { href: url('says/'), label: '一言', key: 'says' },
 ];
 
 const more = [
+  { href: url('murmur/'), label: '🍂 碎碎念' },
   { href: url('projects/'), label: '🧰 项目' },
   { href: url('friends/'), label: '🌿 友链' },
   { href: url('tags/'), label: '🏷️ 标签' },
@@ -22,7 +23,7 @@ const key = (p: string) =>
 const current = ['blog', 'notes', 'timeline', 'says'].find((k) =>
   path.includes(`/${k}`)
 );
-const moreActive = ['projects', 'friends', 'tags'].some((k) =>
+const moreActive = ['projects', 'friends', 'tags', 'murmur'].some((k) =>
   path.includes(`/${k}`)
 );
 ---

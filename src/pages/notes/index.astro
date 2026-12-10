@@ -1,43 +1,137 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostCard from '../../components/PostCard.astro';
-import ListToolbar, {
-  type ListItem,
-} from '../../components/ListToolbar.astro';
-import { sortedEntries, pinFirst, readMinutes } from '../../utils/content';
+import {
+  sortedEntries,
+  pinFirst,
+  readMinutes,
+  formatDateCN,
+  weekdayCN,
+  monthNum,
+  dayNum,
+} from '../../utils/content';
 import { formatDate, url } from '../../utils/url';
+import type { NoteEntry } from '../../utils/content';
 
-const notes = pinFirst(await sortedEntries('notes'));
+const pageSize = 5;
+const all = pinFirst(await sortedEntries('notes'));
 
-const items: ListItem[] = notes.map((e) => ({
-  title: e.data.title,
-  desc: e.data.description,
-  url: url(`notes/${e.id}/`),
-  date: formatDate(e.data.pubDate),
-  category: e.data.category,
-  tags: e.data.tags,
-  pinned: e.data.pinned,
-  minutes: readMinutes(e.body),
-}));
+// 第 1 页：最新一条展开 + 其余按月分组
+const latest: NoteEntry | undefined = all[0];
+const rest = all.slice(1, 1 + pageSize);
+
+// Letter 编号（按时间升序）
+const asc = [...all].sort((a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf());
+const noOf = (id: string) => asc.findIndex((e) => e.id === id) + 1;
+
+// 按 年-月 分组
+const groups: { key: string; year: number; month: number; items: NoteEntry[] }[] = [];
+for (const n of rest) {
+  const y = n.data.pubDate.getFullYear();
+  const m = n.data.pubDate.getMonth() + 1;
+  const key = `${y}-${m}`;
+  let g = groups.find((x) => x.key === key);
+  if (!g) {
+    g = { key, year: y, month: m, items: [] };
+    groups.push(g);
+  }
+  g.items.push(n);
+}
+
+const totalPages = Math.ceil(all.length / pageSize);
 ---
 
-<BaseLayout title="笔记" description="速查手册、教程与碎片化知识。">
+<BaseLayout title="手记" description="Letter 风手记：按月归档的生活与思考片段。">
   <section class="container page-head">
-    <h1><span class="prompt">➜</span> ls ./notes/</h1>
-    <p class="muted">速查手册、教程与碎片化知识 · 共 {notes.length} 篇</p>
-
-    <ListToolbar items={items} />
+    <h1><span class="prompt">➜</span> ./notes --letters</h1>
+    <p class="muted">Letter 风手记 · 共 {all.length} 封 · 第 1 / {totalPages} 页</p>
   </section>
 
-  <section class="container">
-    <div class="list" id="post-list">
-      {notes.map((entry) => <PostCard entry={entry} />)}
-    </div>
+  <section class="container letters">
     {
-      notes.length === 0 && (
-        <p class="muted">
-          还没有笔记。在 <code>src/content/notes/</code> 下新建一个 .md 文件即可。
-        </p>
+      latest && (
+        <article class="letter featured">
+          <div class="l-date">
+            <span class="d">{dayNum(latest.data.pubDate)}</span>
+            <span class="m">{monthNum(latest.data.pubDate)} 月</span>
+            <span class="w">{weekdayCN(latest.data.pubDate)}</span>
+          </div>
+          <div class="l-body">
+            <div class="l-no">
+              LETTER №{String(noOf(latest.id)).padStart(3, '0')}
+            </div>
+            <h2 class="l-title">
+              <a href={url(`notes/${latest.id}/`)}>{latest.data.title}</a>
+            </h2>
+            <div class="l-tags">
+              <span class="tag">{latest.data.category}</span>
+              {latest.data.mood && <span class="tag mood">心情：{latest.data.mood}</span>}
+              {latest.data.weather && (
+                <span class="tag weather">天气：{latest.data.weather}</span>
+              )}
+            </div>
+            <p class="l-desc">{latest.data.description}</p>
+            <a class="read-more" href={url(`notes/${latest.id}/`)}>
+              阅读全文 →
+            </a>
+          </div>
+        </article>
+      )
+    }
+
+    <div class="month-block">
+      <div class="month-head">
+        <span class="anno">ANNO</span>
+        <span class="year">{new Date().getFullYear()}</span>
+        <span class="count">{all.length} LETTERS</span>
+      </div>
+
+      {
+        groups.map((g) => (
+          <div class="group">
+            <div class="group-label">
+              {monthNum(new Date(g.year, g.month - 1, 1))} · {g.month} 月
+            </div>
+            <div class="group-items">
+              {g.items.map((n) => (
+                <article class="letter">
+                  <div class="l-date">
+                    <span class="d">{dayNum(n.data.pubDate)}</span>
+                    <span class="m">{monthNum(n.data.pubDate)} 月</span>
+                    <span class="w">{weekdayCN(n.data.pubDate)}</span>
+                  </div>
+                  <div class="l-body">
+                    <div class="l-no">
+                      LETTER №{String(noOf(n.id)).padStart(3, '0')}
+                    </div>
+                    <div class="l-tags">
+                      <span class="tag">{n.data.category}</span>
+                      {n.data.weather && <span class="tag weather">天气：{n.data.weather}</span>}
+                      {n.data.mood && <span class="tag mood">心情：{n.data.mood}</span>}
+                    </div>
+                    <h3 class="l-title">
+                      <a href={url(`notes/${n.id}/`)}>{n.data.title}</a>
+                    </h3>
+                    <p class="l-desc">{n.data.description}</p>
+                    <a class="read-more" href={url(`notes/${n.id}/`)}>
+                      阅读全文 →
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+      {rest.length === 0 && <p class="muted">只有这一封手记，去写第二封吧。</p>}
+    </div>
+
+    {
+      totalPages > 1 && (
+        <nav class="pagination">
+          <span class="disabled">← 更近的手记</span>
+          <span class="current">第 1 页</span>
+          <a href={url('notes/page/2/')}>更早的手记 →</a>
+        </nav>
       )
     }
   </section>
@@ -45,7 +139,7 @@ const items: ListItem[] = notes.map((e) => ({
 
 <style>
   .page-head {
-    padding: 3rem 0 0.5rem;
+    padding: 3rem 0 1rem;
   }
 
   h1 {
@@ -58,7 +152,191 @@ const items: ListItem[] = notes.map((e) => ({
     margin-right: 0.4rem;
   }
 
-  code {
+  .letters {
+    max-width: 860px;
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  /* 月块头 */
+  .month-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .anno {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+  }
+
+  .year {
+    font-family: var(--hand);
+    font-size: 1.6rem;
     color: var(--accent-dim);
+    line-height: 1;
+  }
+
+  .count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .group-label {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin: 1.2rem 0 0.6rem;
+  }
+
+  .group-items {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  /* 单封 Letter */
+  .letter {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .letter:hover {
+    border-color: rgba(192, 105, 47, 0.5);
+    transform: translateY(-2px);
+  }
+
+  .letter.featured {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 253, 246, 0.97),
+      rgba(246, 236, 216, 0.95)
+    );
+    border-color: rgba(192, 105, 47, 0.45);
+    box-shadow: 0 10px 28px rgba(154, 79, 31, 0.18);
+  }
+
+  .l-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.1rem;
+    border-right: 1px dashed var(--border-strong);
+    padding-right: 0.8rem;
+    text-align: center;
+  }
+
+  .l-date .d {
+    font-family: var(--hand);
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--accent-dim);
+  }
+
+  .l-date .m {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .l-date .w {
+    font-size: 0.72rem;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  .l-no {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .l-tags {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+  }
+
+  .mood {
+    border-color: rgba(184, 134, 47, 0.5);
+    background: rgba(184, 134, 47, 0.18);
+    color: #8a6520;
+  }
+
+  .weather {
+    border-color: rgba(74, 122, 134, 0.45);
+    background: rgba(74, 122, 134, 0.14);
+    color: var(--cyan);
+  }
+
+  .l-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+  }
+
+  .letter.featured .l-title {
+    font-size: 1.45rem;
+  }
+
+  .l-title a {
+    color: var(--text-strong);
+  }
+
+  .l-title a:hover {
+    color: var(--accent-dim);
+    box-shadow: none;
+  }
+
+  .l-desc {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .read-more {
+    font-size: 0.85rem;
+    color: var(--accent-dim);
+    font-weight: 600;
+  }
+
+  .pagination .disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 560px) {
+    .letter {
+      grid-template-columns: 56px 1fr;
+      gap: 0.7rem;
+      padding: 0.9rem;
+    }
+
+    .l-date .d {
+      font-size: 1.5rem;
+    }
   }
 </style>

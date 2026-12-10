@@ -1,0 +1,132 @@
+---
+/**
+ * 全局互动脚本：列表阅读数回填、本地点赞、标签 +N 展开。
+ * - 阅读数：详情页访问时 localStorage 累加（不蒜子只能统计当前页，列表用本机计数）
+ * - 点赞：localStorage 每篇可赞一次，状态持久
+ * - 标签 +N：点击展开被折叠的标签
+ * 用事件委托，兼容搜索结果动态生成的卡片。
+ */
+---
+
+<script is:inline>
+  (function () {
+    const LS = {
+      read: (k) => Number(localStorage.getItem('read:' + k) || 0),
+      like: (k) => localStorage.getItem('like:' + k) === '1',
+    };
+
+    // 详情页：本篇阅读数 +1（每个会话只记一次）
+    const pageKey =
+      document.body.dataset.pageKey ||
+      document.querySelector('[data-page-key]')?.dataset.pageKey;
+    if (pageKey && !sessionStorage.getItem('read:' + pageKey)) {
+      sessionStorage.setItem('read:' + pageKey, '1');
+      localStorage.setItem('read:' + pageKey, String(LS.read(pageKey) + 1));
+    }
+
+    const fillReads = () => {
+      document.querySelectorAll('[data-read]').forEach((el) => {
+        el.textContent = LS.read(el.dataset.read);
+      });
+    };
+
+    const fillLikes = () => {
+      document.querySelectorAll('[data-like]').forEach((btn) => {
+        const on = LS.like(btn.dataset.like);
+        btn.classList.toggle('on', on);
+        const b = btn.querySelector('b');
+        if (b) b.textContent = on ? '1' : '0';
+      });
+    };
+
+    fillReads();
+    fillLikes();
+
+    document.addEventListener('click', (e) => {
+      // 点赞
+      const like = e.target.closest('[data-like]');
+      if (like) {
+        const k = like.dataset.like;
+        const on = !LS.like(k);
+        localStorage.setItem('like:' + k, on ? '1' : '0');
+        like.classList.toggle('on', on);
+        const b = like.querySelector('b');
+        if (b) b.textContent = on ? '1' : '0';
+        return;
+      }
+      // 标签 +N 展开
+      const more = e.target.closest('.tag-more');
+      if (more) {
+        const box = more.parentElement;
+        const rest = box?.querySelector('.tag-rest');
+        if (rest) {
+          rest.hidden = !rest.hidden;
+          more.textContent = rest.hidden
+            ? '+' + more.dataset.rest.split(',').length
+            : '收起 ✕';
+        }
+      }
+    });
+
+    // 搜索结果是动态生成的，渲染后重新回填
+    window.addEventListener('list-updated', () => {
+      fillReads();
+      fillLikes();
+    });
+  })();
+</script>
+
+<style is:global>
+  .views {
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .views b {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .like {
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 253, 246, 0.9);
+    border-radius: 999px;
+    padding: 0.02rem 0.55rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s ease;
+    line-height: 1.7;
+  }
+
+  .like:hover {
+    border-color: var(--rust);
+    color: var(--rust);
+  }
+
+  .like.on {
+    background: rgba(181, 67, 47, 0.12);
+    border-color: rgba(181, 67, 47, 0.45);
+    color: var(--rust);
+  }
+
+  .like b {
+    font-weight: 700;
+  }
+
+  .tag-more {
+    cursor: pointer;
+    font-family: var(--sans);
+  }
+
+  .tag-rest {
+    display: inline-flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag-rest[hidden] {
+    display: none !important;
+  }
+</style>

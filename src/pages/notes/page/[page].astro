@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import {
+  sortedEntries,
+  pinFirst,
+  monthNum,
+  dayNum,
+  weekdayCN,
+} from '../../../utils/content';
+import { url } from '../../../utils/url';
+import type { NoteEntry } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const pageSize = 5;
+  const all = pinFirst(await sortedEntries('notes'));
+  const totalPages = Math.ceil(all.length / pageSize);
+  const paths = [];
+  for (let n = 2; n <= totalPages; n++) {
+    paths.push({
+      params: { page: String(n) },
+      props: {
+        items: all.slice((n - 1) * pageSize, n * pageSize),
+        currentPage: n,
+        totalPages,
+        total: all.length,
+      },
+    });
+  }
+  return paths;
+}
+
+const { items, currentPage, totalPages, total } = Astro.props as {
+  items: NoteEntry[];
+  currentPage: number;
+  totalPages: number;
+  total: number;
+};
+
+const asc = [...items].sort(
+  (a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf()
+);
+const noOf = (id: string) =>
+  asc.findIndex((e) => e.id === id) + 1 + (currentPage - 1) * 5;
+
+const groups: { key: string; items: NoteEntry[] }[] = [];
+for (const n of items) {
+  const key = `${n.data.pubDate.getFullYear()}-${n.data.pubDate.getMonth() + 1}`;
+  let g = groups.find((x) => x.key === key);
+  if (!g) {
+    g = { key, items: [] };
+    groups.push(g);
+  }
+  g.items.push(n);
+}
+---
+
+<BaseLayout title={`手记 · 第 ${currentPage} 页`} description="Letter 风手记。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> ./notes --letters</h1>
+    <p class="muted">Letter 风手记 · 共 {total} 封 · 第 {currentPage} / {totalPages} 页</p>
+  </section>
+
+  <section class="container letters">
+    <div class="month-block">
+      {
+        groups.map((g) => (
+          <div class="group">
+            <div class="group-label">{g.key.replace('-', ' · ')} 月</div>
+            <div class="group-items">
+              {g.items.map((n) => (
+                <article class="letter">
+                  <div class="l-date">
+                    <span class="d">{dayNum(n.data.pubDate)}</span>
+                    <span class="m">{monthNum(n.data.pubDate)} 月</span>
+                    <span class="w">{weekdayCN(n.data.pubDate)}</span>
+                  </div>
+                  <div class="l-body">
+                    <div class="l-no">
+                      LETTER №{String(noOf(n.id)).padStart(3, '0')}
+                    </div>
+                    <div class="l-tags">
+                      <span class="tag">{n.data.category}</span>
+                      {n.data.weather && <span class="tag weather">天气：{n.data.weather}</span>}
+                      {n.data.mood && <span class="tag mood">心情：{n.data.mood}</span>}
+                    </div>
+                    <h3 class="l-title">
+                      <a href={url(`notes/${n.id}/`)}>{n.data.title}</a>
+                    </h3>
+                    <p class="l-desc">{n.data.description}</p>
+                    <a class="read-more" href={url(`notes/${n.id}/`)}>
+                      阅读全文 →
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <nav class="pagination">
+      <a href={currentPage === 2 ? url('notes/') : url(`notes/page/${currentPage - 1}/`)}>
+        ← 更近的手记
+      </a>
+      <span class="current">第 {currentPage} 页</span>
+      {
+        currentPage < totalPages ? (
+          <a href={url(`notes/page/${currentPage + 1}/`)}>更早的手记 →</a>
+        ) : (
+          <span class="disabled">更早的手记 →</span>
+        )
+      }
+    </nav>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .letters {
+    max-width: 860px;
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .group-label {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin: 1rem 0 0.6rem;
+    border-bottom: 2px solid var(--border-strong);
+    padding-bottom: 0.4rem;
+  }
+
+  .group-items {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .letter {
+    display: grid;
+    grid-template-columns: 76px 1fr;
+    gap: 1rem;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.3rem;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .letter:hover {
+    border-color: rgba(192, 105, 47, 0.5);
+    transform: translateY(-2px);
+  }
+
+  .l-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    border-right: 1px dashed var(--border-strong);
+    padding-right: 0.8rem;
+    text-align: center;
+  }
+
+  .l-date .d {
+    font-family: var(--hand);
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--accent-dim);
+  }
+
+  .l-date .m,
+  .l-date .w {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .l-no {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .l-tags {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+  }
+
+  .mood {
+    border-color: rgba(184, 134, 47, 0.5);
+    background: rgba(184, 134, 47, 0.18);
+    color: #8a6520;
+  }
+
+  .weather {
+    border-color: rgba(74, 122, 134, 0.45);
+    background: rgba(74, 122, 134, 0.14);
+    color: var(--cyan);
+  }
+
+  .l-title {
+    margin: 0 0 0.35rem;
+    font-size: 1.15rem;
+  }
+
+  .l-title a {
+    color: var(--text-strong);
+  }
+
+  .l-title a:hover {
+    color: var(--accent-dim);
+    box-shadow: none;
+  }
+
+  .l-desc {
+    margin: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.75;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .read-more {
+    font-size: 0.85rem;
+    color: var(--accent-dim);
+    font-weight: 600;
+  }
+
+  .pagination .disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+</style>

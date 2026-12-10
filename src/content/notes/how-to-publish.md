@@ -3,6 +3,8 @@ title: 使用教程：如何在本站发布新内容
 description: 手把手教你添加博客文章、笔记、说说、图片，以及如何预览和部署到 GitHub。
 pubDate: 2026-12-10
 category: 教程
+mood: 🍂
+weather: 秋
 tags: [教程, 写作, 部署]
 updatedDate: 2026-12-10
 ---
@@ -13,16 +15,18 @@ updatedDate: 2026-12-10
 
 ```
 src/content/
-├── blog/    ← 「博客」栏的文章放这里
-├── notes/   ← 「笔记」栏的文章放这里
-└── says/    ← 「说说」栏的碎碎念放这里
+├── blog/    ← 「文稿」栏的博客文章放这里
+├── notes/   ← 「手记」栏的 Letter 手记放这里
+├── says/    ← 「碎碎念」栏的碎片短内容放这里（/murmur/）
+└── quotes/  ← 「一言」栏的名言收藏放这里（/says/）
 ```
 
 - 想发一篇**博客**：在 `src/content/blog/` 下新建文件
-- 想发一篇**笔记**：在 `src/content/notes/` 下新建文件
-- 想发一条**说说**：在 `src/content/says/` 下新建文件
+- 想发一篇**手记**：在 `src/content/notes/` 下新建文件
+- 想发一条**碎碎念**：在 `src/content/says/` 下新建文件
+- 想收藏一句**名言**：在 `src/content/quotes/` 下新建文件
 
-文件名会变成网址，例如 `my-first-post.md` → `/blog/my-first-post/`。**建议用英文小写 + 中划线**命名。
+文件名会变成网址，例如博客 `my-first-post.md`（分类 `tech`）→ `/blog/tech/my-first-post/`。**建议用英文小写 + 中划线**命名。
 
 ## 第一步：写 frontmatter
 
@@ -35,6 +39,7 @@ src/content/
 title: 文章标题
 description: 一句话摘要，会显示在列表和搜索结果里
 pubDate: 2026-12-10
+category: tech       # 分类：tech 技术 / misc 杂谈 / thinking 思考 / life 生活
 tags: [前端, Astro]
 pinned: false       # true = 置顶到列表最前
 draft: false
@@ -43,21 +48,27 @@ draft: false
 正文从这里开始……
 ```
 
-**笔记**（`src/content/notes/xxx.md`）：
+> `category` 决定文章的网址和聚合页：`tech` → `/blog/tech/文章名/`，
+> 分类页 `/blog/tech/` 会自动汇总该分类的全部文章。
+
+**手记**（`src/content/notes/xxx.md`）：
 
 ```markdown
 ---
-title: 笔记标题
+title: 手记标题
 description: 一句话摘要
 pubDate: 2026-12-10
-category: 工具        # 会作为分组标签显示在列表里
+category: 工具        # 会作为分组标签显示在 Letter 卡片上
+mood: 😎             # 可选，心情徽章
+weather: 晴           # 可选，天气徽章
+cover: /images/note.png  # 可选，封面图
 tags: [速查]
 ---
 
 正文从这里开始……
 ```
 
-**说说**（`src/content/says/2026-12-31.md`，正文即内容，不需要标题）：
+**碎碎念**（`src/content/says/2026-12-31.md`，正文即内容，不需要标题）：
 
 ```markdown
 ---
@@ -69,15 +80,29 @@ tags: [日常]         # 可选
 今天写了三百行代码，删了两百行。
 ```
 
+**一言**（`src/content/quotes/xxx.md`，正文留空，内容全在 frontmatter）：
+
+```markdown
+---
+text: 世上本没有路，走的人多了，也便成了路。
+source: 故乡         # 可选，出处书名/作品名
+author: 鲁迅         # 可选，作者
+date: 2026-12-01    # 可选，收藏日期
+---
+```
+
 ### 字段说明
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
-| `title` | ✅ | 标题（说说不需要） |
-| `description` | ✅ | 摘要（说说不需要） |
-| `pubDate` | ✅ | 发布日期，格式 `YYYY-MM-DD`（说说用 `date`） |
+| `title` | ✅ | 标题（碎碎念、一言不需要） |
+| `description` | ✅ | 摘要（碎碎念、一言不需要） |
+| `pubDate` | ✅ | 发布日期，格式 `YYYY-MM-DD`（碎碎念用 `date`） |
 | `tags` | ❌ | 标签数组，不写默认为空 |
-| `category` | ❌ | 仅笔记，用于分类展示 |
+| `category` | ❌ | 博客分类（决定 URL `/blog/<分类>/`）；手记的分组标签 |
+| `mood` / `weather` | ❌ | 手记、碎碎念的心情 / 天气徽章 |
+| `cover` | ❌ | 手记封面图路径 |
+| `text` / `source` / `author` | 一言必填 / ❌ | 名言正文、出处、作者 |
 | `pinned` | ❌ | 设为 `true` 会置顶到列表最前 |
 | `updatedDate` | ❌ | 更新日期 |
 | `draft` | ❌ | 设为 `true` 时**不会发布**，适合先写一半 |
@@ -149,12 +174,17 @@ git push
 
 | 功能 | 在哪 / 怎么用 |
 | --- | --- |
-| 卡片 / 紧凑双视图 | 博客、笔记列表右上角切换，选择会记住 |
+| 卡片 / 紧凑双视图 | 文稿、手记列表右上角切换，选择会记住 |
 | 搜索 + 标签筛选 | 列表顶部搜索框实时过滤（跨分页），点标签即筛选 |
+| 分类聚合页 | 博客文章的分类可点，进 `/blog/<分类>/` 看该分类全部文章 |
+| 标签 +N 折叠 | 列表卡片只显示前 2 个标签，点 `+N` 展开 |
+| 阅读数 / 点赞 | 列表显示本机阅读计数与 ❤ 点赞（详情页阅读数为不蒜子真实统计） |
 | 置顶文章 | frontmatter 加 `pinned: true` |
-| 分页 | 博客列表每页 10 篇，自动分页 |
-| 时间线 | 顶栏「时间线」，按年月倒序汇总所有内容 |
-| 说说 | `src/content/says/` 新建 `.md`，正文即内容 |
+| 分页 | 文稿每页 10 篇、手记每页 5 封，自动分页 |
+| Letter 手记 | `/notes/` 按月分组 + LETTER 编号 + 心情/天气徽章，最新一封展开置顶 |
+| 时光 | `/timeline/` 统计头（总篇数/今年第几天/年度进度/今日进度）+ 搜索 + 舒/密切换 |
+| 一言 | `/says/` 名言收藏卡，`src/content/quotes/` 新建 `.md` |
+| 碎碎念 | `/murmur/`，`src/content/says/` 新建 `.md`，正文即内容 |
 | 标签云 | 「更多 → 标签」，按出现次数决定字号 |
 | 友链 / 项目 | 改 `src/data/friends.json` 和 `src/data/projects.json` |
 | RSS / 站点地图 | `/feed.xml`、`/sitemap-index.xml`，自动生成 |

@@ -2,6 +2,7 @@
 title: 用 Astro 搭建你的第一个静态博客
 description: 从零开始，用 Astro 构建一个零 JS 开销、部署在 GitHub Pages 上的静态博客。
 pubDate: 2026-12-01
+category: tech
 tags: [Astro, 静态站点, 教程]
 ---
 

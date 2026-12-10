@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogList from '../../../components/BlogList.astro';
+import { sortedEntries, pinFirst } from '../../../utils/content';
+
+export async function getStaticPaths() {
+  const all = pinFirst(await sortedEntries('blog'));
+  const pageSize = 10;
+  const lastPage = Math.ceil(all.length / pageSize);
+  // 第 1 页由 /blog/ 承担，这里只生成 2..lastPage
+  const paths = [];
+  for (let n = 2; n <= lastPage; n++) {
+    paths.push({
+      params: { page: String(n) },
+      props: {
+        entries: all.slice((n - 1) * pageSize, n * pageSize),
+        all,
+        currentPage: n,
+        lastPage,
+      },
+    });
+  }
+  return paths;
+}
+
+const { entries, all, currentPage, lastPage } = Astro.props;
+---
+
+<BaseLayout title={`博客 · 第 ${currentPage} 页`} description="技术长文、踩坑记录与深度思考。">
+  <BlogList entries={entries} all={all} currentPage={currentPage} lastPage={lastPage} />
+</BaseLayout>

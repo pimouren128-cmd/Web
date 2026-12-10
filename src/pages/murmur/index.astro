@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { sortedEntries } from '../../utils/content';
+import { formatDate, url } from '../../utils/url';
+
+const says = await sortedEntries('says');
+---
+
+<BaseLayout title="碎碎念" description="碎片化的碎碎念，想到就写。">
+  <section class="container page-head">
+    <h1><span class="prompt">➜</span> echo "..."</h1>
+    <p class="muted">碎片化的碎碎念 · 共 {says.length} 条</p>
+  </section>
+
+  <section class="container feed">
+    {
+      says.map((s) => (
+        <article class="card say">
+          <header class="say-head">
+            <span class="mood">{s.data.mood ?? '🍂'}</span>
+            <time class="muted small">{formatDate(s.data.date)}</time>
+            {s.data.tags.map((t) => (
+              <span class="tag">#{t}</span>
+            ))}
+          </header>
+          <div class="say-body">{s.body}</div>
+        </article>
+      ))
+    }
+    {
+      says.length === 0 && (
+        <p class="muted">还没有说说。在 src/content/says/ 下新建 .md 即可。</p>
+      )
+    }
+  </section>
+
+  <section class="container muted small mt-4">
+    写说说：新建 <code>src/content/says/2026-12-31.md</code>，frontmatter 只需要
+    <code>date</code>（可选 <code>mood</code> 和 <code>tags</code>），正文即内容。
+    喜欢的名言在 <a href={url('says/')}>一言</a>。
+  </section>
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding: 3rem 0 1rem;
+  }
+
+  h1 {
+    margin: 0 0 0.4rem;
+    font-size: clamp(1.5rem, 3.5vw, 2rem);
+  }
+
+  .prompt {
+    color: var(--accent);
+    margin-right: 0.4rem;
+  }
+
+  .feed {
+    max-width: 760px;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .say-head {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 0.4rem;
+  }
+
+  .mood {
+    font-size: 1.2rem;
+  }
+
+  .say-body {
+    white-space: pre-wrap;
+    color: var(--text);
+    line-height: 1.9;
+  }
+
+  code {
+    color: var(--accent-dim);
+    font-family: var(--mono);
+  }
+
+  a {
+    color: var(--accent-dim);
+  }
+</style>
