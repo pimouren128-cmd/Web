@@ -21,21 +21,19 @@ const quotes = (
   <section class="container quotes">
     {
       quotes.map((q) => (
-        <article class="card quote">
-          <span class="qmark" aria-hidden="true">“</span>
-          <div class="q-body">
-            <p class="q-text">{q.data.text}</p>
-            <footer class="q-foot">
-              {q.data.date && (
-                <time class="muted small">{formatDateCN(q.data.date)}</time>
-              )}
-              <span class="q-src muted small">
-                {q.data.source && <>出自“{q.data.source}”</>}
-                {q.data.source && q.data.author && ', '}
-                {q.data.author && <>作者：{q.data.author}</>}
-              </span>
-            </footer>
-          </div>
+        <article class="quote">
+          <span class="qmark" aria-hidden="true">❝</span>
+          <p class="q-text">{q.data.text}</p>
+          <footer class="q-foot">
+            <time class="q-date">
+              {q.data.date && formatDateCN(q.data.date)}
+            </time>
+            <span class="q-src">
+              {q.data.source && <>出自“{q.data.source}”</>}
+              {q.data.source && q.data.author && ', '}
+              {q.data.author && <>作者：{q.data.author}</>}
+            </span>
+          </footer>
         </article>
       ))
     }
@@ -70,55 +68,66 @@ const quotes = (
     margin-right: 0.4rem;
   }
 
+  /* 双列瀑布流：卡片高度自然错落 */
   .quotes {
-    max-width: 760px;
-    display: grid;
-    gap: 1.1rem;
+    max-width: 960px;
+    column-count: 2;
+    column-gap: 1.1rem;
   }
 
   .quote {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.9rem;
-    padding: 1.3rem 1.4rem;
-    position: relative;
-    overflow: hidden;
+    break-inside: avoid;
+    margin-bottom: 1.1rem;
+    background: rgba(255, 253, 246, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.1rem 1.2rem 0.9rem;
+    box-shadow: 0 4px 14px rgba(110, 88, 55, 0.07);
+    transition: transform 0.2s ease, box-shadow 0.2s ease,
+      border-color 0.2s ease;
   }
 
   .quote:hover {
-    transform: translateY(-2px);
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(110, 88, 55, 0.14);
+    border-color: rgba(192, 105, 47, 0.35);
   }
 
+  /* 左上角浅粉引号 */
   .qmark {
-    font-family: var(--hand);
-    font-size: 3.4rem;
-    line-height: 0.9;
-    color: rgba(192, 105, 47, 0.35);
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: rgba(214, 138, 166, 0.55);
+    margin-bottom: 0.45rem;
     user-select: none;
   }
 
-  .q-body {
-    min-width: 0;
-  }
-
   .q-text {
-    margin: 0 0 0.7rem;
-    font-size: 1.02rem;
-    line-height: 1.95;
+    margin: 0 0 0.9rem;
+    font-size: 0.95rem;
+    line-height: 1.9;
     color: var(--text-strong);
+    white-space: pre-wrap;
   }
 
   .q-foot {
     display: flex;
-    gap: 0.9rem;
-    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
-    border-top: 1px dashed var(--border-strong);
-    padding-top: 0.55rem;
+    gap: 1rem;
+    font-size: 0.78rem;
+  }
+
+  .q-date {
+    color: var(--muted);
+    flex: 0 0 auto;
   }
 
   .q-src {
     color: var(--muted);
+    text-align: right;
+    opacity: 0.9;
   }
 
   code {
@@ -128,5 +137,11 @@ const quotes = (
 
   a {
     color: var(--accent-dim);
+  }
+
+  @media (max-width: 680px) {
+    .quotes {
+      column-count: 1;
+    }
   }
 </style>
