@@ -156,7 +156,7 @@ npm run dev
 
 ## 第四步：发布到网站
 
-确认内容没问题后，推送到 GitHub，剩下的交给 Actions：
+确认内容没问题后，推送到 GitHub，Cloudflare 会自动构建部署：
 
 ```powershell
 git add .
@@ -164,7 +164,8 @@ git commit -m "docs: 新增一篇文章"
 git push
 ```
 
-推送后 GitHub 会自动构建并部署，约 1 分钟后线上生效。可在仓库的 **Actions** 标签页查看构建进度。
+推送后 Cloudflare 自动构建，约 1 分钟后线上生效。可在 Cloudflare 项目的
+**Deployments** 标签页查看构建进度与日志（构建失败时点 `Build ↗` 看报错）。
 
 > 小技巧：把 `draft: true` 留在 frontmatter 里，写完再改成 `false`，可以随时推送而不影响线上内容。
 

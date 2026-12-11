@@ -1,7 +1,9 @@
 # void@blog · 秋日卡其个人博客
 
 基于 [Astro](https://astro.build) 构建的静态个人博客，包含 **首页 / 文稿 / 手记 / 时光 / 一言 / 碎碎念 / 项目 / 友链 / 标签** 等栏目，
-秋日卡其配色 + 飘落树叶特效，可免费部署到 GitHub Pages。
+秋日卡其配色 + 飘落树叶特效，已部署至 Cloudflare（推送 GitHub 自动构建上线）。
+
+🌐 **https://web.pimouren128.workers.dev/**
 
 ## ✨ 功能
 
@@ -72,10 +74,30 @@ pinned: false
 
 友链、项目分别改 `src/data/friends.json`、`src/data/projects.json`。
 
-## 部署到 GitHub Pages
+## 部署到 Cloudflare（当前使用）
 
-1. 在 GitHub 新建一个仓库（名字随意，例如 `my-blog`）。
-2. 在本地项目目录执行：
+站点已通过 **Cloudflare Workers（静态资源）** 部署，推送即自动上线：
+
+1. 代码推送到 GitHub 仓库（`pimouren128-cmd/Web`）
+2. Cloudflare 项目 **Settings → Build** 自动构建：
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - 配置来自仓库根目录的 `wrangler.jsonc`（`assets.directory: ./dist`）
+3. 构建成功后访问：`https://web.pimouren128.workers.dev/`
+
+以后每次 `git push`，Cloudflare 会自动构建部署，约 1 分钟生效，
+可在项目 **Deployments** 标签查看构建记录与日志。
+
+> **环境变量**：`SITE_URL` 在 Cloudflare **Settings → Build → Variables and secrets** 中配置
+> （用于 RSS / sitemap 的绝对地址），修改后 Retry build 生效。
+>
+> `package.json` 的 `packageManager` 字段钉住了 npm 版本，
+> 避免构建镜像 npm 版本过旧导致 `npm ci` 失败。
+
+<details>
+<summary>备选：部署到 GitHub Pages（旧方案）</summary>
+
+1. 在 GitHub 新建仓库，在本地项目目录执行：
 
    ```powershell
    git init
@@ -86,16 +108,15 @@ pinned: false
    git push -u origin main
    ```
 
-3. 打开仓库的 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-4. 推送后 GitHub Actions 自动构建部署（见 `.github/workflows/deploy.yml`），
-   约 1 分钟后访问：
+2. 打开仓库的 **Settings → Pages → Source** 选择 **GitHub Actions**。
+3. 推送后由 `.github/workflows/deploy.yml` 自动构建部署，
+   `BASE_PATH` / `SITE_URL` 由工作流自动推断，无需改配置。
+4. 若仓库名不是 `<用户名>.github.io`，访问地址为
+   `https://<你的用户名>.github.io/<仓库名>/`。
 
-   `https://<你的用户名>.github.io/<仓库名>/`
+> 若只用 Cloudflare，可删除 `.github/workflows/deploy.yml` 避免无谓的 Actions 失败通知。
 
-   如果仓库名正好是 `<你的用户名>.github.io`，则访问 `https://<你的用户名>.github.io/` 即可，
-   基础路径会由工作流自动判断，无需改配置。
-
-5. 之后每次 `git push` 都会自动重新构建部署。
+</details>
 
 > 若想换主题配色，改 `src/styles/global.css` 顶部的 `:root` 变量即可。
 
